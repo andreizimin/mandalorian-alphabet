@@ -14,7 +14,8 @@
     "typecheck": "tsc -b",
     "deploy": "sst deploy --stage dev",
     "deploy:dev": "sst deploy --stage dev",
-    "deploy:prod": "sst deploy --stage production"
+    "deploy:prod": "sst deploy --stage production",
+    "check:specs": "node scripts/check-specs.mjs"
   },
   "dependencies": {
     "react": "^19.0.0",

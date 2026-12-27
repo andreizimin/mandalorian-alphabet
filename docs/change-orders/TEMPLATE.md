@@ -61,6 +61,10 @@ Components outside the main one that this change reaches, and what each one has 
 
 Questions only the requester can answer, with a recommended option for each. Empty once approved.
 
+## Must-Stop Areas
+
+The areas this change touches, one per line, by these names: `authentication`, `payments`, `secrets`, `data-deletion`, `deploy-settings`, `aws-cost`. "None" if it touches none.
+
 ## Risks and Edge Cases
 
 What could go wrong or be misread, and how the plan guards against it.

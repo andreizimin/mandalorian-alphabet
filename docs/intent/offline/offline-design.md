@@ -47,11 +47,11 @@ Hashed build assets (the bundle, the stylesheet and the Workbox runtime the serv
 
 ### Deploy pipeline
 
-Deploys run on GitHub Actions (`.github/workflows/ci.yml`), not from a laptop:
+Deploys run on GitHub Actions (`.github/workflows/ci.yml`), not from a laptop. The workflow is produced from the software factory's contract for web apps, so it is changed there and not here:
 
 | Push to | Runs | Then |
 |---|---|---|
-| any branch other than `main` | typecheck, unit tests, browser tests | deploy to `dev`, check the live dev site |
+| any branch other than `main` | typecheck, unit tests, spec check, build, browser tests | deploy to `dev`, check the live dev site |
 | `main` (a merged pull request) | the same tests | deploy to `production`, check the live production site |
 
 The workflow signs in to AWS through GitHub's OpenID Connect provider and the role `gha-deploy-mandalorian-alphabet`, which trusts only this repository's GitHub environments `dev` and `production`; no AWS keys are stored anywhere. The `production` environment accepts only `main`. Deploys to one stage queue rather than overlap, so a later push never interleaves with an earlier deploy; `dev` shows the branch pushed last.

@@ -196,7 +196,7 @@ Suggested next checks: mutation testing (deliberately breaking the code and coun
 | High-level design | `docs/high-level-design.md` |
 | Component designs and specs | `docs/intent/<component>/` |
 | User journey | `docs/user-flow.md` |
-| Commands | `CLAUDE.md` |
+| Commands | `AGENTS.md` |
 
 ## How These Numbers Were Measured
 

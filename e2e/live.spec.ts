@@ -27,8 +27,10 @@ test.describe.configure({ mode: 'serial' });
 const sha256 = (data: Buffer) => createHash('sha256').update(data).digest('hex');
 
 // A file the host lacks can come back as 200 with the app's page (the router's
-// fallback), so each file is compared with the build byte for byte.
-// @spec OFF-013, OFF-006
+// fallback), so each file is compared with the build byte for byte. The pipeline
+// runs this only after deploying the push, to dev for a branch and to production
+// for main, so a match is also the evidence that the deploy happened.
+// @spec OFF-013, OFF-006, OFF-011, OFF-012
 test('serves every file of the build', async ({ request }) => {
   const files = buildFiles(dist);
   expect(files).toContain('index.html');
