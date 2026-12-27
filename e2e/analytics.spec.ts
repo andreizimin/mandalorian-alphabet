@@ -85,3 +85,11 @@ test('sends counts only and sets no cookie', async ({ page }) => {
   }
   expect(await page.context().cookies()).toEqual([]);
 });
+
+// @spec ANA-010
+test('a browser test cannot reach the tracker, so it is never counted as a visit', async ({ page }) => {
+  const failed = page.waitForEvent('requestfailed', (request) => request.url() === 'https://cloud.umami.is/probe');
+  const reached = await page.evaluate(() => fetch('https://cloud.umami.is/probe', { mode: 'no-cors' }).then(() => true, () => false));
+  expect(reached).toBe(false);
+  await failed;
+});

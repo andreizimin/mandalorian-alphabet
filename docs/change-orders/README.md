@@ -6,9 +6,9 @@ Every change to the app, whether feature, bug or minor fix, starts as a change o
 
 1. **Request.** The change is described in conversation or as a Linear ticket.
 2. **Change order.** A new `CO-NNN-short-slug.md` is written from [TEMPLATE.md](TEMPLATE.md) with status *Proposed*: the predicted impact at every level, cross-segment effects, decisions needed, risks and the verification plan. No design doc, spec, test or code changes before this.
-3. **Approval.** The requester reviews the change order, answers its open decisions and approves it. Status becomes *Approved* (or *Rejected*, and the file stays as a record).
-4. **Work.** The change walks the LID arrow as predicted. Minor fixes go through in one pass; features stop for review between phases. When the work departs from the prediction, the change order is updated rather than the departure going unrecorded.
-5. **Outcome.** The Outcome section is filled in: predicted vs actual at each level, surprises, commits and measurements. Status becomes *Done*, and the row below is updated.
+3. **Approval.** The requester reviews the change order, answers its open decisions and approves its commit on the pull request. Status becomes *Approved* (or *Rejected*, and the file stays as a record).
+4. **Work.** The change walks the LID arrow as declared, on its own branch. If it needs a spec, a design doc or a file the change order does not declare, the change order is amended and approved again.
+5. **Outcome.** The Outcome section is filled in: predicted vs actual at each level, surprises, commits and measurements. Status becomes *Done* when the pull request merges, and the row below is updated.
 
 ## Numbering
 
@@ -35,3 +35,4 @@ Every change to the app, whether feature, bug or minor fix, starts as a change o
 | [CO-015](CO-015-vendor-lid-skill.md) | Vendor the linked-intent-dev skill into the repository (LID v1.4.2, with the 1.3 → 1.4 migration) | Minor fix | Done | 0 | 0 |
 | [CO-016](CO-016-help-audit-fixes.md) | Help panel audit fixes (follows ZZF-74) | Minor fix | Done | +6 ~5 | +8 ~6 |
 | [CO-017](CO-017-top-bar-six-keys.md) | Top bar of six keys ([ZZF-78](https://linear.app/zizify-workshop/issue/ZZF-78)) | Feature | Done | +2 ~5 | +7 ~5 (5 added at the edge audit) |
+| [CO-018](CO-018-factory-contract.md) | Follow the software factory's contract | Minor fix | Done | ~2 | ~2 |

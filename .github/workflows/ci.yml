@@ -1,8 +1,8 @@
 name: ci
 
-# The deploy pipeline (offline LLD, "Deploy pipeline"): every push is tested; a
-# passing branch deploys to dev and `main` deploys to production, each followed
-# by the live-site check against the deployed address.
+# Produced from the software factory's contract; change it there, not here.
+# Every push is tested; a passing branch deploys to dev and `main` deploys to production,
+# each followed by the live-site check against the deployed address.
 on:
   push:
     branches: ['**']
@@ -14,7 +14,7 @@ permissions:
 jobs:
   test:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -24,7 +24,8 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - run: npm test
-      # Browser tests: WebKit (iPhone, iPad, laptop sizes) and Chromium (offline).
+      - run: npm run check:specs
+      - run: npm run build
       - run: npx playwright install --with-deps webkit chromium
       - run: npm run test:e2e
       - uses: actions/upload-artifact@v4
@@ -34,7 +35,6 @@ jobs:
           path: test-results/
           retention-days: 7
 
-  # @spec OFF-011, OFF-012
   deploy:
     needs: test
     runs-on: ubuntu-latest
@@ -63,7 +63,6 @@ jobs:
       # Builds with VITE_STAGE set to the stage (sst.config.ts) into dist/.
       - run: npx sst deploy --stage "$STAGE"
       - run: npx playwright install --with-deps chromium
-      # @spec OFF-013
       - name: Live-site check
         run: npm run test:live
         env:
