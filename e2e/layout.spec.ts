@@ -51,7 +51,7 @@ test('wider screens: six keys in the top bar, the rest in the menu, only arrows 
 
   await openMenu(page);
   const sheet = page.getByRole('dialog', { name: 'Menu' });
-  for (const name of ['Step back', 'Reset', 'Smaller text', 'Larger text', 'Appearance', 'Feedback', 'Suggest a feature']) {
+  for (const name of ['Step back', 'Reset', 'Smaller text', 'Larger text', 'Appearance', 'Feedback']) {
     await expect(sheet.getByRole('button', { name: new RegExp(`^${name}`) })).toBeVisible();
   }
 });
@@ -64,10 +64,11 @@ test('shows every reader control in exactly one place at each width', async ({ p
       .filter((b) => b.offsetParent !== null)
       .map((b) => b.getAttribute('aria-label') ?? b.textContent ?? ''),
   );
-  for (const name of ['Next letter', 'Quiz', 'Legend', 'Library', 'Help', 'Feedback', 'Suggest a feature', 'Step back', 'Reset', 'Smaller text', 'Larger text', 'Appearance']) {
+  for (const name of ['Next letter', 'Quiz', 'Legend', 'Library', 'Help', 'Feedback', 'Step back', 'Reset', 'Smaller text', 'Larger text', 'Appearance']) {
     const label = name === 'Feedback' ? /^Feedback$/ : new RegExp(`^${name}`);
     expect(visible.filter((v) => label.test(v)), name).toHaveLength(1);
   }
+  expect(visible.filter((v) => /suggest/i.test(v)), 'Feedback is the only way into the form').toHaveLength(0);
 });
 
 // @spec LAYOUT-023

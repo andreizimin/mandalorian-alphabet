@@ -1,8 +1,5 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { render, screen } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
-import { SuggestButton } from '../feedback/SuggestButton';
 import { EVENT_PREFIX, track } from './analytics';
 
 const UMAMI_TAG =
@@ -44,29 +41,5 @@ describe('track', () => {
     expect(EVENT_PREFIX).toBe('mando_');
     expect(umami.track).toHaveBeenNthCalledWith(1, 'mando_letter_advance', { learned: 3 });
     expect(umami.track.mock.calls[1][0]).toBe('mando_intro_done');
-  });
-});
-
-describe('Suggest a feature', () => {
-  // @spec FEED-006
-  it('opens the shared feedback form', async () => {
-    const onOpen = vi.fn();
-    render(<SuggestButton ready onOpen={onOpen} />);
-    await userEvent.setup().click(screen.getByRole('button', { name: 'Suggest a feature' }));
-    expect(onOpen).toHaveBeenCalledTimes(1);
-  });
-
-  // @spec FEED-006
-  it('is disabled while the widget is unavailable', () => {
-    render(<SuggestButton ready={false} onOpen={() => {}} />);
-    expect(screen.getByRole('button', { name: 'Suggest a feature' })).toBeDisabled();
-  });
-
-  // @spec ANA-007
-  it('reports the tap', async () => {
-    const umami = fakeTracker();
-    render(<SuggestButton ready onOpen={() => {}} />);
-    await userEvent.setup().click(screen.getByRole('button', { name: 'Suggest a feature' }));
-    expect(umami.track.mock.calls.map((c) => c[0])).toEqual(['mando_suggest_feature_click']);
   });
 });

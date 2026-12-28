@@ -17,7 +17,6 @@ Status markers: `[x]` implemented · `[ ]` active gap · `[D]` deferred
 - [x] **ANA-004**: When the learner advances to a new letter, the system SHALL report `mando_letter_advance` with the number of letters learned after the advance.
 - [x] **ANA-005**: When a forward page turn counts as new reading, the system SHALL report `mando_page_read` with the number of letters learned.
 - [x] **ANA-006**: When a quiz session reaches its results, the system SHALL report `mando_quiz_done` with the score out of 10 and the number of letters learned.
-- [x] **ANA-007**: When the learner taps Suggest a feature, the system SHALL report `mando_suggest_feature_click`.
 
 ## Privacy
 

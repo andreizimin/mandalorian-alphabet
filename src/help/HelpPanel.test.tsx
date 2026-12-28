@@ -16,7 +16,6 @@ const READER_CONTROLS = [
   'A+',
   'appearance',
   'Feedback',
-  'Suggest a feature',
 ];
 
 function renderPanel() {
@@ -41,6 +40,7 @@ describe('the Help text', () => {
     for (const control of READER_CONTROLS) expect(names).toContain(control);
     expect(names).toMatch(/tap a glyph/i);
     expect(names).toMatch(/swipe/i);
+    expect(names).not.toMatch(/suggest/i);
   });
 });
 

@@ -9,7 +9,7 @@ prefix: ANA
 
 The owner wants two answers from the dashboard: did anyone actually use the app, and where did they stop. Every app on andreizimin.com reports to one Umami website, told apart by hostname, so this app adds the shared tag and a small vocabulary of events named after the project. Umami sets no cookie and keeps no identifier on the device, which is what makes analytics acceptable with a young primary user (HLD, Tenets: convenience over device purity) without a consent flow.
 
-The events come from the core loop, not from the chrome: finishing the intro, advancing a letter, reading a page, finishing a quiz, and tapping the suggestion link. Together they show how far each session got on the ramp. Buttons like Legend, text size or appearance say nothing about learning and are not reported.
+The events come from the core loop, not from the chrome: finishing the intro, advancing a letter, reading a page, and finishing a quiz. Together they show how far each session got on the ramp. Buttons like Legend, text size or appearance say nothing about learning and are not reported.
 
 ## The Tag
 
@@ -35,7 +35,6 @@ The tracker reports a page view on load. The app has one route, so the view coun
 | `mando_letter_advance` | A new letter joins the learned set | `learned`: letters now learned | The ramp's progress; the highest count per visitor is where they stopped |
 | `mando_page_read` | A forward page turn that counts as new reading (not a re-read) | `learned`: letters learned at the time | Did they read, and how much, at each stage of the ramp |
 | `mando_quiz_done` | A quiz session shows its results | `score` out of 10, `learned` | Did they try the quiz and how they did |
-| `mando_suggest_feature_click` | The Suggest a feature key is tapped | none | How often ideas are offered; the idea itself goes to the feedback platform, never here |
 
 Data is counts only. Nothing identifies a passage (a pasted title is the learner's own text), and nothing the learner types, pastes or answers in the quiz is sent. The events are placed at the action in `App.tsx` (intro, advance, page read) and `QuizScreen.tsx` (results), next to the state change they describe.
 
@@ -60,7 +59,7 @@ The tracker is cross-origin and not in the service worker's precache (see `offli
 | Tracker | Umami, the shared cloud account | Plausible; a self-hosted Umami; none | One dashboard for every site; cookieless, so no consent flow |
 | Prefix | `mando_` from the repository name | Per-event names without a prefix | The website ID is shared, so names must not collide |
 | Guard | `window.umami?.track` at the call site | A queue that replays events once the script loads | A blocked tracker should lose events, not hold them; nothing is lost that matters |
-| Event set | Five core-loop events | Every button; peeks; passage ends | Five answer "used it, how far"; peeks and ends add volume without changing that answer |
+| Event set | Four core-loop events | Every button; peeks; passage ends | Four answer "used it, how far"; peeks and ends add volume without changing that answer |
 | Data in events | Counts only | Passage id or title | A pasted title is the learner's own text; counts cannot leak anything |
 | Dev traffic | Reported under the dev hostname | Tag only in production builds | The shared setup already separates hostnames; seeing dev checks is useful, and the tag is identical on every stage |
 | Tests | Block the tracker in every browser test | Let CI count as visits | A visit from CI on every push would drown real use |

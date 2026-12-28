@@ -37,7 +37,7 @@ export const HELP_CONTROLS: readonly HelpEntry[] = [
   { name: 'Reset', text: 'Starts again from no letters.' },
   { name: 'Library', text: 'Pick another story, paste your own text, or export and import your progress.' },
   { name: 'A− A+ and appearance', text: 'Text size, and Auto, Light or Dark.' },
-  { name: 'Feedback and Suggest a feature', text: 'Tell us what is wrong or what you would like.' },
+  { name: 'Feedback', text: 'Tell us what is wrong or what you would like.' },
 ];
 
 /** Where the menu key is, for each side of 600 px; the stylesheet shows the one for the current width. */

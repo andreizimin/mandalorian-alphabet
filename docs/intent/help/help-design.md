@@ -23,7 +23,7 @@ The panel opens with what the app is and how it teaches, in two or three lines: 
 - **Step back:** removes the newest letter if it came too soon. **Reset:** starts again from no letters.
 - **Library:** another story, your own pasted text, and exporting or importing progress.
 - **A− A+ and the appearance key:** text size; Auto, Light or Dark.
-- **Feedback and Suggest a feature:** tell us what is wrong or what you would like.
+- **Feedback:** tell us what is wrong or what you would like.
 
 A closing note says where the remaining controls are: the ⋯ key holds the ones that are not on screen. The note names where that key is at the current width (in the bottom bar under 600 px, in the top bar at 600 px or wider); everything else reads the same at every width.
 

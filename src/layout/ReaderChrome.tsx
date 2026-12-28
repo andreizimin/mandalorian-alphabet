@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
 import { FeedbackButton } from '../feedback/FeedbackButton';
-import { SuggestButton } from '../feedback/SuggestButton';
 import { NextLetterButton } from '../progression/components';
 import { QuizButton } from '../quiz/QuizScreen';
 import { keepTabInside, focusFirstKey } from './keepTabInside';
@@ -165,8 +164,8 @@ export type MenuCloseReason = 'escape' | undefined;
 
 /**
  * The menu: the controls that are not on screen at this width, in a sheet rising from the bottom.
- * Under 600 px it holds Step back, Reset, Legend, Library, Suggest a feature, text size and appearance;
- * at 600 px or wider, Step back, Reset, text size, appearance, Feedback and Suggest a feature.
+ * Under 600 px it holds Step back, Reset, Legend, Library, text size and appearance;
+ * at 600 px or wider, Step back, Reset, text size, appearance and Feedback.
  */
 // @spec LAYOUT-002, LAYOUT-003, LAYOUT-011, LAYOUT-014, LAYOUT-016, LAYOUT-017, LAYOUT-024, LAYOUT-026, LAYOUT-027, LAYOUT-028, PROG-005, PROG-006, PROG-007
 export function MenuSheet({
@@ -223,17 +222,11 @@ export function MenuSheet({
                 <button type="button" onClick={thenClose(a.onLibrary)}>
                   Library
                 </button>
-                <SuggestButton ready={a.feedbackReady} onOpen={thenClose(a.onFeedback)} />
               </>
             )}
             <TextSizeControl textSize={a.textSize} onTextSize={a.onTextSize} />
             <AppearanceControl appearance={a.appearance} onAppearance={a.onAppearance} />
-            {wide && (
-              <>
-                <FeedbackButton ready={a.feedbackReady} reason={a.feedbackReason} onOpen={thenClose(a.onFeedback)} />
-                <SuggestButton ready={a.feedbackReady} onOpen={thenClose(a.onFeedback)} />
-              </>
-            )}
+            {wide && <FeedbackButton ready={a.feedbackReady} reason={a.feedbackReason} onOpen={thenClose(a.onFeedback)} />}
           </div>
         )}
       </div>
