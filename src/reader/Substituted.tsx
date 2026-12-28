@@ -1,19 +1,18 @@
 import type { ReactNode } from 'react';
-
-const ASCII_LETTER = /^[a-z]$/i;
-
-function isGlyph(ch: string, letters: ReadonlySet<string>) {
-  return ASCII_LETTER.test(ch) && letters.has(ch.toLowerCase());
-}
+import { letterOf, splitLetters } from '../alphabet/letters';
 
 function renderWord(word: string, letters: ReadonlySet<string>, highlight: string | undefined, key: number): ReactNode {
-  if (![...word].some((ch) => isGlyph(ch, letters))) return word;
+  const parts = splitLetters(word).map((ch) => {
+    const letter = letterOf(ch);
+    return { ch, letter: letter !== null && letters.has(letter) ? letter : null };
+  });
+  if (parts.every(({ letter }) => letter === null)) return word;
 
   return (
     <span key={key} role="img" aria-label={word}>
-      {[...word].map((ch, i) =>
-        isGlyph(ch, letters) ? (
-          <span key={i} className={ch.toLowerCase() === highlight ? 'g g-new' : 'g'} aria-hidden="true">
+      {parts.map(({ ch, letter }, i) =>
+        letter ? (
+          <span key={i} className={letter === highlight ? 'g g-new' : 'g'} aria-hidden="true">
             {ch}
           </span>
         ) : (
@@ -26,7 +25,8 @@ function renderWord(word: string, letters: ReadonlySet<string>, highlight: strin
 
 /**
  * Renders text with the given letters drawn in the Mandalorian font. The DOM
- * text stays Latin with its original case; both cases of a letter get a glyph.
+ * text stays Latin with its original case and accents; both cases of a letter get
+ * a glyph, with or without accents.
  * The optional highlight letter's glyphs get the `g-new` class, which changes
  * color only, so text width (and pagination) is unaffected.
  */

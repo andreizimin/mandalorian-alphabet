@@ -3,10 +3,10 @@
 | | |
 |---|---|
 | Type | Minor fix |
-| Status | Proposed |
+| Status | Done |
 | Requested | 2026-12-27 |
-| Approved | |
-| Completed | |
+| Approved | 2026-12-28 |
+| Completed | 2026-12-28 |
 | Ticket | [ZZF-101](https://linear.app/zizify-workshop/issue/ZZF-101) |
 
 ## Request
@@ -109,4 +109,36 @@ None
 
 ## Outcome
 
-Filled in after the change is complete.
+Written before the requester's dev check.
+
+### Predicted vs Actual
+
+| Level | Predicted | Actual | Notes |
+|---|---|---|---|
+| HLD | 1 change | 1 change | |
+| LLDs | 6 sections in 3 components | 6 sections in 3 components | |
+| Specs | +1 ~2 | +1 ~2 | |
+| Tests | 4 files | 4 files | |
+| Code | 4 files | 4 files | |
+| Other | 4 files | 4 files | |
+
+### Surprises
+
+1. **A paste made up only of accented letters** is refused only when each accent is part of its letter. When accents are stored as separate characters, the plain letter is there on its own, so `TEXT-008` lets the paste through. Risks and Edge Cases says it is always refused; the tester's review found this. Nothing in `content` changed.
+2. **The font test covers every letter, not only é.** The rule in `letters.ts` and the entries in the font are two lists of the same thing. The browser test draws every accented letter the rule accepts, in both stored forms, and each of the 112 marks, and compares the picture with the plain letter's.
+3. **The Kelvin sign** (U+212A) is, by Unicode's canonical decomposition, the letter K, so it draws as one.
+
+### Commits
+
+| Hash | Message |
+|---|---|
+| `9c96263` | CO-020: Accented letters become glyphs (the change order) |
+| (this commit) | CO-020: Accented letters become glyphs |
+
+### Measurements
+
+| | |
+|---|---|
+| Tests before → after | unit 353 → 363, browser 167 → 176 (164 passed, 12 skipped by design) |
+| Font | 490 accented letters and 112 accent marks added; the outlines and widths of the existing glyphs are identical; 17,804 → 18,172 bytes |
+| Deployed | Pending the dev check |

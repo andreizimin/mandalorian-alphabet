@@ -16,11 +16,13 @@ The reader renders a passage page by page with the learned set substituted. The 
 
 ## Rendering
 
-Tokenize text into characters. Wrap each letter in the substitution set in `<span class="g">` styled with the target font. Keep the original word available as an accessible label. Digits, punctuation and whitespace pass through unchanged.
+Tokenize text into characters, each together with the accent marks that follow it. Wrap each letter in the substitution set in `<span class="g">` styled with the target font. Keep the original word available as an accessible label. Digits, punctuation and whitespace pass through unchanged.
+
+A letter a–z with accent marks counts as that letter, by the rule `alphabet` owns: é is one glyph, highlighted, peeked and counted as e. The accent stays in the text underneath and shows in the popovers. Letters that are not a–z with or without accents (ß, æ, ø, ł, other alphabets) stay in the reading font.
 
 The renderer takes the substitution set as an explicit parameter. The reader passes the learned set; the `quiz` passes the letters of the item it is showing, which may include letters not yet learned.
 
-The renderer also takes an optional highlight letter. Its glyphs, in upper and lower case, get an extra class drawn in the newest-letter highlight color (defined by `layout`). The passage page passes the newest learned letter, so the letter currently being learned is easy to spot on every page; the highlight moves when the learned set changes. The highlight changes color only, never size, weight or spacing, so pagination (owned by `content`), which measures glyph widths, is unaffected.
+The renderer also takes an optional highlight letter. Its glyphs, in upper and lower case and with or without accents, get an extra class drawn in the newest-letter highlight color (defined by `layout`). The passage page passes the newest learned letter, so the letter currently being learned is easy to spot on every page; the highlight moves when the learned set changes. The highlight changes color only, never size, weight or spacing, so pagination (owned by `content`), which measures glyph widths, is unaffected.
 
 ## Peek
 
@@ -40,6 +42,7 @@ Highlighting is the other way to ask for the English, and the one a reader who t
 |---|---|---|---|
 | Glyph rendering | Font-styled spans over Latin text | Images per glyph; Unicode private-use codepoints | Keeps DOM text Latin for copy, search, screen readers; scales with text size |
 | Case handling | Same glyph for upper and lower case; DOM keeps original case | Distinct capitals; a marker for capitalized words | The Mandalorian script has one case; punctuation and spacing still mark sentences, so a capital cue is not worth an invented mark |
+| Accented letters | The plain letter's glyph; the accent stays in the DOM and shows in a peek | A mark of our own drawn above the glyph; leaving accented letters Latin | The script has no accents, and an invented mark would teach something that does not exist; a Latin letter in the middle of a word of learned glyphs reads as a fault |
 | Peek gesture | Tap on the glyph | Long-press (400 ms) | Long-press on iOS triggers text selection and the callout menu; suppressing them would break the copy and selection promise. Tap conflicts with page-edge taps only on glyphs in the edge zone, which the glyph-wins rule settles |
 | Newest-letter highlight | Accent color on the newest letter's glyphs, always on until the learned set changes | Color plus underline; tinted background; bold or larger glyphs; highlight only for the first pages | Color alone keeps a page of frequent letters calm; bold or larger glyphs would change text width and break pagination; a highlight that fades would hide the newest letter exactly when the learner looks for it |
 | Substitution set | Explicit parameter | Renderer reads the learned set itself | The quiz renders letters outside the learned set; one renderer with a parameter keeps passage and quiz glyphs identical |

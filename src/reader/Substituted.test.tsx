@@ -38,19 +38,28 @@ describe('Substituted renderer', () => {
   });
 
   // @spec READ-005
-  it('leaves digits, punctuation, whitespace and non-ASCII letters unchanged', () => {
-    const text = 'Café 42, été!\tnext  line';
-    const { container } = render(<Substituted text={text} letters={set('ec42,!')} />);
+  it('leaves digits, punctuation, whitespace and letters other than a–z unchanged', () => {
+    const text = 'Cane 42, straße, søt!\tмед  ı';
+    const { container } = render(<Substituted text={text} letters={set('ceios42,!ßø')} />);
 
     expect(container.textContent).toBe(text);
-    expect(glyphs(container)).toEqual(['C', 'e', 'e']); // Café, next, line; é, digits and punctuation stay
-
+    expect(glyphs(container)).toEqual(['C', 'e', 's', 'e', 's']); // Cane, straße, søt; ß, ø, ı, Cyrillic, digits and punctuation stay
   });
 
   // @spec READ-006
   it('substitutes upper and lower case of a letter alike, keeping the case in the DOM', () => {
     const { container } = render(<Substituted text="Eve" letters={set('e')} />);
     expect(glyphs(container)).toEqual(['E', 'e']);
+  });
+
+  // @spec READ-002, READ-003, READ-006
+  it.each(['NFC', 'NFD'] as const)('draws an accented letter as one glyph and keeps its accent in the text and the label (%s)', (form) => {
+    const text = 'Été señor'.normalize(form);
+    const { container } = render(<Substituted text={text} letters={set('en')} />);
+
+    expect(glyphs(container)).toEqual(['É', 'é', 'e', 'ñ'].map((g) => g.normalize(form)));
+    expect(container.textContent).toBe(text);
+    expect(Array.from(container.querySelectorAll('[aria-label]')).map((w) => w.getAttribute('aria-label'))).toEqual(text.split(' '));
   });
 
   // @spec READ-007
@@ -71,6 +80,12 @@ describe('Substituted highlight', () => {
     expect(highlighted(container)).toEqual(['E', 'e', 'e']);
     expect(glyphs(container)).toEqual(['E', 'e', 't', 'e']);
     expect(container.textContent).toBe('Eve tea');
+  });
+
+  // @spec READ-006, READ-009
+  it.each(['NFC', 'NFD'] as const)('marks the highlight letter with an accent too (%s)', (form) => {
+    const { container } = render(<Substituted text={'été'.normalize(form)} letters={set('et')} highlight="e" />);
+    expect(highlighted(container)).toEqual(['é', 'é'].map((g) => g.normalize(form)));
   });
 
   // @spec READ-009

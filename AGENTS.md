@@ -78,6 +78,7 @@ Place the annotation at the entry point of the behavior's implementation graph, 
 | Live-site check against a deployed address | `LIVE_URL=https://… LIVE_STAGE=dev npm run test:live` (needs the matching build in `dist/`) |
 | Fallback deploy from a laptop, only if GitHub Actions is unavailable | `npm run deploy:dev`; `npm run deploy:prod` (from `main` only) |
 | Regenerate bundled passages | `python3 -I scripts/build_passages.py <gutenberg-dir> src/content/bundled` |
+| Add the accented letters to the font | `python3 -I scripts/build_font.py public/fonts/mando-af-regular.woff2 public/fonts/mando-af-regular.woff2` |
 | Regenerate icons | `python3 -I scripts/build_icons.py public/fonts/mando-af-regular.woff2 public/icons` |
 
 Layout and pagination specs are verified by the browser tests; jsdom has no layout engine.

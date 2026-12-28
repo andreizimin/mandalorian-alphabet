@@ -69,5 +69,4 @@ Gestures for turning pages belong to `layout`; content exposes forward and back.
 ## Open Questions & Future Decisions
 
 ### Deferred
-1. Pasted text with accented letters (é, ü) leaves those Latin while plain e is substituted. Accepted for v1.
-2. Re-pagination when letters are learned: glyphs are narrower than most reading-font letters, so pages may hold slightly more text as substitution grows. Pages are recomputed on the same triggers as a viewport change; whether to also recompute on advance is left to implementation, since the position rule keeps the learner in place either way.
+1. Re-pagination when letters are learned: glyphs are narrower than most reading-font letters, so pages may hold slightly more text as substitution grows. Pages are recomputed on the same triggers as a viewport change; whether to also recompute on advance is left to implementation, since the position rule keeps the learner in place either way.
