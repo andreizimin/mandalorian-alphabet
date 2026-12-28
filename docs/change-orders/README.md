@@ -36,3 +36,4 @@ Every change to the app, whether feature, bug or minor fix, starts as a change o
 | [CO-016](CO-016-help-audit-fixes.md) | Help panel audit fixes (follows ZZF-74) | Minor fix | Done | +6 ~5 | +8 ~6 |
 | [CO-017](CO-017-top-bar-six-keys.md) | Top bar of six keys ([ZZF-78](https://linear.app/zizify-workshop/issue/ZZF-78)) | Feature | Done | +2 ~5 | +7 ~5 (5 added at the edge audit) |
 | [CO-018](CO-018-factory-contract.md) | Follow the software factory's contract | Minor fix | Done | ~2 | ~2 |
+| [CO-019](CO-019-one-feedback-button.md) | One Feedback button ([ZZF-79](https://linear.app/zizify-workshop/issue/ZZF-79)) | Bug | Proposed | ~3 −2 | |
