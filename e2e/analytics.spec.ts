@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { learn, openMenu, passIntro } from './helpers';
+import { learn, passIntro } from './helpers';
 import { expect, test, type Page } from './test';
 
 const widget = readFileSync(new URL('./fixtures/feedback-widget.js', import.meta.url), 'utf8');
@@ -59,17 +59,6 @@ test('reports a page read once per new page, not when re-reading', async ({ page
   await page.getByRole('button', { name: 'Previous page' }).click();
   await page.getByRole('button', { name: 'Next page' }).click();
   expect((await reported(page)).filter(([name]) => name === 'mando_page_read')).toEqual([['mando_page_read', { learned: 1 }]]);
-});
-
-// @spec FEED-006, ANA-007, LAYOUT-002, LAYOUT-003
-test('Suggest a feature opens the shared feedback form and reports the tap', async ({ page }) => {
-  await passIntro(page);
-  await openMenu(page);
-  const key = page.getByRole('button', { name: 'Suggest a feature' });
-  await expect(key).toBeEnabled();
-  await key.click();
-  await expect.poll(() => page.evaluate(() => window.FeedbackWidget?.isOpen())).toBe(true);
-  expect(await names(page)).toContain('mando_suggest_feature_click');
 });
 
 // @spec ANA-008

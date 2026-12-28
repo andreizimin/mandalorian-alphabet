@@ -67,9 +67,9 @@ describe('TopBar', () => {
   });
 
   // @spec LAYOUT-003, LAYOUT-016
-  it('leaves Step back, Reset, text size, appearance, Feedback and Suggest a feature to the menu', () => {
+  it('leaves Step back, Reset, text size, appearance and Feedback to the menu', () => {
     const { bar } = renderBar();
-    for (const name of [/step back/i, /^reset/i, /smaller text/i, /larger text/i, /^appearance/i, 'Feedback', 'Suggest a feature']) {
+    for (const name of [/step back/i, /^reset/i, /smaller text/i, /larger text/i, /^appearance/i, 'Feedback']) {
       expect(within(bar).queryByRole('button', { name })).not.toBeInTheDocument();
     }
   });
@@ -133,14 +133,13 @@ describe('MenuSheet', () => {
       .map((b) => b.getAttribute('aria-label') ?? b.textContent);
 
   // @spec LAYOUT-002, LAYOUT-011, PROG-007
-  it('under 600 px holds Step back, Reset, Legend, Library, Suggest a feature, text size and appearance', () => {
+  it('under 600 px holds exactly Step back, Reset, Legend, Library, text size and appearance', () => {
     const { sheet } = renderSheet();
     expect(names(sheet)).toEqual([
       'Step back',
       'Reset',
       'Legend',
       'Library',
-      'Suggest a feature',
       'Smaller text',
       'Larger text',
       'Appearance: Auto',
@@ -148,7 +147,7 @@ describe('MenuSheet', () => {
   });
 
   // @spec LAYOUT-003, LAYOUT-016
-  it('at 600 px or wider holds Step back, Reset, text size, appearance, Feedback and Suggest a feature', () => {
+  it('at 600 px or wider holds exactly Step back, Reset, text size, appearance and Feedback', () => {
     const { sheet } = renderSheet({ wide: true });
     expect(names(sheet)).toEqual([
       'Step back',
@@ -157,16 +156,7 @@ describe('MenuSheet', () => {
       'Larger text',
       'Appearance: Auto',
       'Feedback',
-      'Suggest a feature',
     ]);
-  });
-
-  // @spec LAYOUT-014, FEED-006
-  it.each([false, true])('Suggest a feature opens the feedback form and closes the menu (wide: %s)', async (wide) => {
-    const { a, sheet, onClose } = renderSheet({ wide });
-    await userEvent.click(within(sheet).getByRole('button', { name: 'Suggest a feature' }));
-    expect(a.onFeedback).toHaveBeenCalledTimes(1);
-    expect(onClose).toHaveBeenCalledTimes(1);
   });
 
   // @spec LAYOUT-014, LAYOUT-016, FEED-002
@@ -177,11 +167,10 @@ describe('MenuSheet', () => {
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 
-  // @spec LAYOUT-016, FEED-003, FEED-006
-  it('shows Feedback and Suggest a feature disabled, with the reason, while the widget is unavailable', () => {
+  // @spec LAYOUT-016, FEED-003
+  it('shows Feedback disabled, with the reason, while the widget is unavailable', () => {
     const { sheet } = renderSheet({ wide: true, feedbackReady: false });
     expect(within(sheet).getByRole('button', { name: 'Feedback' })).toBeDisabled();
-    expect(within(sheet).getByRole('button', { name: 'Suggest a feature' })).toBeDisabled();
     expect(within(sheet).getByText('Feedback needs a connection')).toBeInTheDocument();
   });
 

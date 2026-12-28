@@ -27,7 +27,7 @@ test('shows Feedback inline among the reader controls, styled like them', async 
       const s = getComputedStyle(el);
       return { height: el.getBoundingClientRect().height, radius: s.borderRadius, border: s.borderTopWidth, family: s.fontFamily };
     };
-    expect(await key.evaluate(look)).toEqual(await sheet.getByRole('button', { name: 'Suggest a feature' }).evaluate(look));
+    expect(await key.evaluate(look)).toEqual(await sheet.getByRole('button', { name: 'Reset' }).evaluate(look));
     expect((await key.boundingBox())!.height).toBeGreaterThanOrEqual(44);
     return;
   }

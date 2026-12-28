@@ -3,10 +3,10 @@
 | | |
 |---|---|
 | Type | Bug |
-| Status | Proposed |
+| Status | Done |
 | Requested | 2026-11-11 |
-| Approved | |
-| Completed | |
+| Approved | 2026-12-27 |
+| Completed | 2026-12-27 |
 | Ticket | [ZZF-79](https://linear.app/zizify-workshop/issue/ZZF-79) |
 
 ## Request
@@ -112,4 +112,35 @@ None
 
 ## Outcome
 
-Filled in after the change is complete.
+Written before the requester's dev check.
+
+### Predicted vs Actual
+
+| Level | Predicted | Actual | Notes |
+|---|---|---|---|
+| HLD | 1 change | 1 change | |
+| LLDs | 8 sections in 4 components | 9 sections in 4 components | `layout`'s Decisions & Alternatives also changed: its rationale counted "a bar of twelve keys", now eleven |
+| Specs | ~3 −2 | ~3 −2 | |
+| Tests | 6 files | 6 files | |
+| Code | 4 files | 4 files | |
+| Other | `docs/user-flow.md` | `docs/user-flow.md` | |
+
+### Surprises
+
+1. **A count that no search for the name finds.** The "twelve keys" in the `layout` rationale included Suggest a feature without naming it. The architect's review found it before the approval, and it was corrected during the build.
+
+### Commits
+
+| Hash | Message |
+|---|---|
+| `09d43e5` | CO-019: One Feedback button (the change order) |
+| (this commit) | CO-019: One Feedback button |
+
+### Measurements
+
+| | |
+|---|---|
+| Tests before → after | unit 358 → 353, browser 170 → 167 (155 passed, 12 skipped by design) |
+| Lines changed | +5 −33 (code), +12 −60 (tests), +17 −28 (docs, without this change order) |
+| Agent time | about 5 minutes from the ticket to the finished build, reviews included |
+| Deployed | Pending the dev check |

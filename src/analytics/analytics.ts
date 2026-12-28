@@ -7,7 +7,7 @@
 export const EVENT_PREFIX = 'mando_';
 
 /** The core-loop events, without the prefix. */
-export type AnalyticsEvent = 'intro_done' | 'letter_advance' | 'page_read' | 'quiz_done' | 'suggest_feature_click';
+export type AnalyticsEvent = 'intro_done' | 'letter_advance' | 'page_read' | 'quiz_done';
 
 /** Event data is counts only: never text the learner typed, pasted or answered. */
 export type EventData = Record<string, number>;
