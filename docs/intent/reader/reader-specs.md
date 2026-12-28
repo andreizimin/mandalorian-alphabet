@@ -12,8 +12,8 @@ Status markers: `[x]` implemented · `[ ]` active gap · `[D]` deferred
 - [x] **READ-007**: The substitution renderer SHALL take the set of letters to substitute as an explicit parameter from its caller (the reader passes the learned set; the quiz passes the letters of the item it shows), rendering those letters in the target font and all other characters in the reading font.
 - [x] **READ-002**: The system SHALL keep the underlying DOM text in Latin characters, so copy, find-in-page and selection return English.
 - [x] **READ-003**: The system SHALL expose each word containing glyphs to assistive technology with its Latin spelling.
-- [x] **READ-005**: The system SHALL leave digits, punctuation, whitespace and non-ASCII letters unchanged.
-- [x] **READ-006**: The system SHALL apply the same glyph to upper and lower case of a letter.
+- [x] **READ-005**: The system SHALL leave digits, punctuation, whitespace and every letter that is not one of a–z, with or without accent marks, unchanged (so ß, æ, ø, ł and the letters of other alphabets stay in the reading font).
+- [x] **READ-006**: The system SHALL treat the upper and lower case of a letter, and that letter with one or more accent marks (U+0300 to U+036F), whether stored as one character or as a letter followed by combining marks, as the same letter: one glyph each, with the same highlight, peek marking and peek count.
 - [x] **READ-008**: While a passage page is shown, the system SHALL draw every occurrence of the newest learned letter (the most recently added letter in the learned set) in a highlight color distinct from other glyphs, until the learned set changes.
 - [x] **READ-009**: The substitution renderer SHALL accept an optional highlight letter and mark only that letter's glyphs, in upper and lower case, without changing glyph size, weight or spacing.
 

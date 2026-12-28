@@ -1,15 +1,15 @@
 import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react';
+import { letterOf, splitLetters } from '../alphabet/letters';
 import { paginate, type Page } from './paginate';
-
-const ASCII_LETTER = /^[a-z]$/i;
 
 /** Renders a candidate page into the measurer the way the reader renders it: learned letters as glyph spans. */
 function fill(measurer: HTMLElement, blocks: string[], learned: ReadonlySet<string>) {
   measurer.replaceChildren(
     ...blocks.map((text) => {
       const p = document.createElement('p');
-      for (const ch of text) {
-        if (ASCII_LETTER.test(ch) && learned.has(ch.toLowerCase())) {
+      for (const ch of splitLetters(text)) {
+        const letter = letterOf(ch);
+        if (letter && learned.has(letter)) {
           const span = document.createElement('span');
           span.className = 'g';
           span.textContent = ch;

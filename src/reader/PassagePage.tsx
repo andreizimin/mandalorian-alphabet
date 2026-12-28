@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent } from 'react';
+import { letterOf, splitLetters } from '../alphabet/letters';
 import { peekPlacement, selectionPlacement, type Area, type Box } from './peekPlacement';
 import { Substituted } from './Substituted';
 
@@ -17,7 +18,7 @@ interface PassagePageProps {
 interface Peek {
   /** The whitespace-delimited word the tapped glyph belongs to, punctuation included. */
   word: string;
-  /** The tapped letter, lower case. */
+  /** The tapped letter, lower case and without accents. */
   letter: string;
   /** The word's box and the page area's vertical extent, in viewport coordinates. */
   anchor: Box;
@@ -44,8 +45,8 @@ function areaOf(node: Element | null): Area {
 function PeekWord({ word, letter }: { word: string; letter: string }) {
   return (
     <>
-      {[...word].map((ch, i) =>
-        ch.toLowerCase() === letter ? (
+      {splitLetters(word).map((ch, i) =>
+        letterOf(ch) === letter ? (
           <mark key={i} className="peek-letter">
             {ch}
           </mark>
@@ -57,7 +58,7 @@ function PeekWord({ word, letter }: { word: string; letter: string }) {
   );
 }
 
-// @spec READ-001, READ-004, READ-008, READ-010, READ-011
+// @spec READ-001, READ-004, READ-006, READ-008, READ-010, READ-011
 export function PassagePage({ paragraphs, learnedSet, newestLetter, onPeek }: PassagePageProps) {
   const [peek, setPeek] = useState<Peek | null>(null);
   const [selected, setSelected] = useState<SelectionPeek | null>(null);
@@ -107,7 +108,8 @@ export function PassagePage({ paragraphs, learnedSet, newestLetter, onPeek }: Pa
     const glyph = (event.target as Element).closest('.g');
     if (!glyph) return;
     event.stopPropagation();
-    const letter = (glyph.textContent ?? '').toLowerCase();
+    const letter = letterOf(glyph.textContent ?? '');
+    if (!letter) return;
     const wordEl = glyph.closest('[role="img"]');
     const word = wordEl?.getAttribute('aria-label') ?? glyph.textContent ?? '';
 

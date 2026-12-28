@@ -77,6 +77,22 @@ describe('PassagePage', () => {
       expect(Array.from(tooltip.querySelectorAll('.peek-letter')).map((m) => m.textContent)).toEqual(['E', 'e']);
     });
 
+    // @spec READ-004, READ-006
+    it.each(['NFC', 'NFD'] as const)('counts a tap on an accented glyph for its plain letter and marks the letter with and without accents (%s)', async (form) => {
+      const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+      const word = 'Élevée'.normalize(form);
+      const { container, onPeek } = renderPage({ paragraphs: [word] });
+
+      await user.click(container.querySelector('.g')!); // É
+
+      expect(onPeek).toHaveBeenCalledWith('e');
+      const tooltip = screen.getByRole('tooltip');
+      expect(tooltip.textContent).toBe(word);
+      expect(Array.from(tooltip.querySelectorAll('.peek-letter')).map((m) => m.textContent)).toEqual(
+        ['É', 'e', 'é', 'e'].map((g) => g.normalize(form)),
+      );
+    });
+
     // @spec READ-004
     it('replaces the word when another glyph is tapped', async () => {
       const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
