@@ -349,14 +349,15 @@ describe('status line', () => {
   });
 });
 
-describe('DEV marker', () => {
+describe('stage marker', () => {
   // @spec OFF-008
-  it('follows the passage title on dev builds only', () => {
-    const { rerender } = render(<TitleBar title="Treasure Island" feedbackReady onFeedback={() => {}} dev />);
-    const marker = screen.getByText('DEV');
-    expect(marker.closest('.title-line')).toContainElement(screen.getByText('Treasure Island'));
+  it("names the stage before the passage title, and is absent on the live app", () => {
+    const { rerender } = render(<TitleBar title="Treasure Island" feedbackReady onFeedback={() => {}} marker="ZZF-203" />);
+    const line = screen.getByText('ZZF-203').closest('.passage-title')!;
+    expect(line).toHaveTextContent(/^ZZF-203\s*\/\/\s*Treasure Island$/);
 
-    rerender(<TitleBar title="Treasure Island" feedbackReady onFeedback={() => {}} />);
-    expect(screen.queryByText('DEV')).not.toBeInTheDocument();
+    rerender(<TitleBar title="Treasure Island" feedbackReady onFeedback={() => {}} marker={null} />);
+    expect(document.querySelector('.stage-marker')).toBeNull();
+    expect(line).toHaveTextContent(/^\/\/\s*Treasure Island$/);
   });
 });

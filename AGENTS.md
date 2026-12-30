@@ -74,9 +74,10 @@ Place the annotation at the entry point of the behavior's implementation graph, 
 | Browser tests (Playwright: WebKit at iPhone, iPad, laptop; Chromium for offline) | `npm run test:e2e` |
 | Typecheck | `npm run typecheck` |
 | Coherence check (specs ↔ tests ↔ code) | `npm run check:specs` |
-| Deploy | Automatic: a pushed branch → dev (`learn-mandalorian-dev.andreizimin.com`); a merge into `main` → production (`learn-mandalorian.andreizimin.com`) |
+| Deploy | Automatic: a ticket's branch (`zzf-203-…`) → a temporary site of its own, removed with the branch; any other branch → dev (`learn-mandalorian-dev.andreizimin.com`); a merge into `main` → production (`learn-mandalorian.andreizimin.com`) |
 | Live-site check against a deployed address | `LIVE_URL=https://… LIVE_STAGE=dev npm run test:live` (needs the matching build in `dist/`) |
 | Fallback deploy from a laptop, only if GitHub Actions is unavailable | `npm run deploy:dev`; `npm run deploy:prod` (from `main` only) |
+| Add a file of saved data, whenever what the app saves changes | Run the changed build in a browser, read with made-up progress, and save what it wrote to local storage as a new file in `e2e/saved-data/`, with the commit and what the screen showed. Never edit or remove a file already there |
 | Regenerate bundled passages | `python3 -I scripts/build_passages.py <gutenberg-dir> src/content/bundled` |
 | Add the accented letters to the font | `python3 -I scripts/build_font.py public/fonts/mando-af-regular.woff2 public/fonts/mando-af-regular.woff2` |
 | Regenerate icons | `python3 -I scripts/build_icons.py public/fonts/mando-af-regular.woff2 public/icons` |

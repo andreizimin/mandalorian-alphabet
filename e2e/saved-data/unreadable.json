@@ -1,0 +1,24 @@
+{
+  "writtenBy": "6a154f0",
+  "saved": {
+    "script-ramp:v1:content": "{\"currentId\":\"pasted-1798604233554\",\"positions\":{\"pasted-1798604233554\":{\"paragraph\":2,\"word\":13}},\"furthest\":{\"pasted-1798604233554\":{\"paragraph\":2,\"word\":13}},\"pasted\":[{\"id\":\"pasted-1798604233554\",\"source\":\"pasted\",\"title\":\"The keeper's log\",\"paragraphs\":[\"The keeper's log\",\"Day one. The lamp is lit and the sea is quiet. I counted forty ships before supper and waved at each of them.\",\"Day two. Fog. I rang the bell every quarter of an hour, and a goose answered from the rocks below.\",\"Day three. The goose has moved in. It sleeps beside the stove, dislikes jazz, and expects quince jam at exactly six.\"]}]}",
+    "script-ramp:v1:content:unreadable": "{\"currentId\":\"treasure-island\",\"positions\":{\"treasure-island\":{\"paragraph\":-3",
+    "script-ramp:v1:progress": "{\"learned\":[\"e\",\"t\",\"a\",\"o\"],\"peeksByLetter\":{},\"newestPagePeeks\":[0],\"currentPagePeeks\":0,\"quizByLetter\":{},\"hintDismissedFor\":[],\"welcomeSeen\":true}",
+    "script-ramp:v1:progress:unreadable": "{\"learned\":[\"e\",\"t\",\"a\"],\"peeksByLetter\":{\"e\":2",
+    "script-ramp:v1:settings": "{\"textSize\":28,\"appearance\":\"system\"}",
+    "script-ramp:v1:settings:unreadable": "{\"textSize\":\"large\"}"
+  },
+  "shows": {
+    "letters": "ETAO",
+    "title": "The keeper's log",
+    "words": "a goose answered from the rocks",
+    "pasted": [
+      {
+        "title": "The keeper's log",
+        "text": "The keeper's log Day one. The lamp is lit and the sea is quiet. I counted forty ships before supper and waved at each of them. Day two. Fog. I rang the bell every quarter of an hour, and a goose answered from the rocks below. Day three. The goose has moved in. It sleeps beside the stove, dislikes jazz, and expects quince jam at exactly six."
+      }
+    ],
+    "textSize": 28,
+    "appearance": "Auto"
+  }
+}

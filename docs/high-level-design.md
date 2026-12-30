@@ -40,9 +40,9 @@ Ordered; when two conflict, the higher one wins.
 
 ## System Design
 
-The product is a client-only installable web app (PWA) with no backend; learner state lives on the device. It is hosted as static files at `learn-mandalorian.andreizimin.com`, with a dev copy at `learn-mandalorian-dev.andreizimin.com` for checking changes first; hosting and updates are in the `offline` LLD.
+The product is a client-only installable web app (PWA) with no backend; learner state lives on the device. It is hosted as static files at `learn-mandalorian.andreizimin.com`, and a change is tried first on a temporary site of its own; hosting and updates are in the `offline` LLD.
 
-**Change flow:** the software factory (`andreizimin/software-factory-andrei`) carries each change order from ticket to production. Every change gets its own branch and a pull request into `main`. The requester approves twice, on the pull request: the change order before any work, and the change running on dev before the merge. A pipeline on GitHub Actions tests every push, deploys a passing branch to dev and checks the live dev site; the merge deploys production and checks the live production site. The pipeline is described in the `offline` LLD.
+**Change flow:** the software factory (`andreizimin/software-factory-andrei`) carries each change order from ticket to production. Every change gets its own branch and a pull request into `main`. The requester approves twice, on the pull request: the change order before any work, and the change running on its ticket's own temporary site before the merge. Several tickets can be open at once. A pipeline on GitHub Actions tests every push, deploys a passing branch to its ticket's site and checks that site; the merge deploys production and checks the live production site, and deleting the branch removes the ticket's site. The pipeline is described in the `offline` LLD.
 
 | Option | What it is | Cost | Verdict |
 |---|---|---|---|

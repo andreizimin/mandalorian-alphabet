@@ -116,7 +116,7 @@ export function TitleBar({
   feedbackReason,
   onFeedback,
   onHelp,
-  dev = false,
+  marker = null,
 }: {
   title: string;
   feedbackReady: boolean;
@@ -124,17 +124,17 @@ export function TitleBar({
   onFeedback: () => void;
   /** Opens Help; the compact key sits just before Feedback on phones (LAYOUT-016). */
   onHelp?: () => void;
-  /** A dev build: show the DEV marker after the title (OFF-008). */
-  dev?: boolean;
+  /** The stage's name, shown before the title on every build but the live app's (OFF-008). */
+  marker?: string | null;
 }) {
   return (
     <div className="title-line">
       <p className="passage-title status-line">
+        {marker && <span className="stage-marker">{marker}</span>}
         <span className="status-prefix" aria-hidden="true">
           //
         </span>
         {title}
-        {dev && <span className="dev-marker">DEV</span>}
         <span className="cursor" aria-hidden="true" />
       </p>
       <div className="phone-only">

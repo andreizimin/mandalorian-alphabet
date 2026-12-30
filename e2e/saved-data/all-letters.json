@@ -1,0 +1,25 @@
+{
+  "writtenBy": "6a154f0",
+  "saved": {
+    "script-ramp:v1:content": "{\"currentId\":\"treasure-island\",\"positions\":{\"call-of-the-wild\":{\"paragraph\":2,\"word\":56},\"pasted-1798604248883\":{\"paragraph\":2,\"word\":6},\"treasure-island\":{\"paragraph\":1,\"word\":50}},\"furthest\":{\"call-of-the-wild\":{\"paragraph\":2,\"word\":56},\"pasted-1798604248883\":{\"paragraph\":2,\"word\":6},\"treasure-island\":{\"paragraph\":1,\"word\":88}},\"pasted\":[{\"id\":\"pasted-1798604249370\",\"source\":\"pasted\",\"title\":\"A letter from the café\",\"paragraphs\":[\"A letter from the café\",\"The kettle sang at seven, and Zoë wrote: “Bring the blue map, the brass key and nothing else.”\",\"Nobody at the café asked why.\"]},{\"id\":\"pasted-1798604248883\",\"source\":\"pasted\",\"title\":\"The keeper's log\",\"paragraphs\":[\"The keeper's log\",\"Day one. The lamp is lit and the sea is quiet. I counted forty ships before supper and waved at each of them.\",\"Day two. Fog. I rang the bell every quarter of an hour, and a goose answered from the rocks below.\",\"Day three. The goose has moved in. It sleeps beside the stove, dislikes jazz, and expects quince jam at exactly six.\"]}]}",
+    "script-ramp:v1:progress": "{\"learned\":[\"e\",\"t\",\"a\",\"o\",\"i\",\"n\",\"s\",\"h\",\"r\",\"d\",\"l\",\"c\",\"u\",\"m\",\"w\",\"f\",\"g\",\"y\",\"p\",\"b\",\"v\",\"k\",\"j\",\"x\",\"q\",\"z\"],\"peeksByLetter\":{\"a\":1,\"h\":2,\"s\":1},\"newestPagePeeks\":[0,0,0,0,0,0,0,0],\"currentPagePeeks\":0,\"quizByLetter\":{\"z\":[true,true,true,true,true],\"q\":[true,true],\"u\":[true],\"i\":[true,true,true,true,true],\"h\":[true,true],\"y\":[false],\"o\":[false,true,true,true],\"d\":[false,true],\"a\":[false,true,true,true],\"r\":[true,true,true],\"e\":[true,true],\"b\":[true,true],\"l\":[true,false],\"n\":[true,true,true],\"t\":[true,true],\"f\":[true],\"g\":[true],\"p\":[true],\"k\":[true],\"c\":[true],\"x\":[true]},\"hintDismissedFor\":[],\"welcomeSeen\":true}",
+    "script-ramp:v1:settings": "{\"textSize\":32,\"appearance\":\"dark\"}"
+  },
+  "shows": {
+    "letters": "ETAOINSHRDLCUMWFGYPBVKJXQZ",
+    "title": "Treasure Island",
+    "words": "and the sabre cut across one",
+    "pasted": [
+      {
+        "title": "A letter from the café",
+        "text": "A letter from the café The kettle sang at seven, and Zoë wrote: “Bring the blue map, the brass key and nothing else.” Nobody at the café asked why."
+      },
+      {
+        "title": "The keeper's log",
+        "text": "The keeper's log Day one. The lamp is lit and the sea is quiet. I counted forty ships before supper and waved at each of them. Day two. Fog. I rang the bell every quarter of an hour, and a goose answered from the rocks below. Day three. The goose has moved in. It sleeps beside the stove, dislikes jazz, and expects quince jam at exactly six."
+      }
+    ],
+    "textSize": 32,
+    "appearance": "Dark"
+  }
+}

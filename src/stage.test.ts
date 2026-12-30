@@ -1,4 +1,5 @@
-import { isDevStage, isProductionStage, robotsTxt, stageFrom, transformIndexHtml } from './stage';
+import { readFileSync } from 'node:fs';
+import { isProductionStage, robotsTxt, stageFrom, stageMarker, transformIndexHtml } from './stage';
 
 const html = `<html><head>
     <meta name="apple-mobile-web-app-title" content="Mando" />
@@ -14,8 +15,6 @@ describe('build stage', () => {
     expect(stageFrom('')).toBe('local');
     expect(isProductionStage('production')).toBe(true);
     expect(isProductionStage('dev')).toBe(false);
-    expect(isDevStage('dev')).toBe(true);
-    expect(isDevStage('local')).toBe(false);
   });
 });
 
@@ -35,11 +34,24 @@ describe('search engines', () => {
   });
 });
 
-describe('dev naming', () => {
+describe('the name of a stage', () => {
   // @spec OFF-008
-  it('names the iOS Home Screen app "Mando Dev" on dev only', () => {
-    expect(transformIndexHtml(html, 'dev')).toContain('<meta name="apple-mobile-web-app-title" content="Mando Dev" />');
-    expect(transformIndexHtml(html, 'production')).toContain('<meta name="apple-mobile-web-app-title" content="Mando" />');
-    expect(transformIndexHtml(html, 'local')).toContain('content="Mando" />');
+  it('is shown in capitals everywhere but on the live app', () => {
+    expect(stageMarker('production')).toBeNull();
+    expect(stageMarker('dev')).toBe('DEV');
+    expect(stageMarker('zzf-203')).toBe('ZZF-203');
+    expect(stageMarker('local')).toBe('LOCAL');
+  });
+
+  // @spec OFF-008
+  it.each([
+    ['production', 'Learn Mandalorian', 'Mando'],
+    ['dev', 'DEV Learn Mandalorian', 'DEV Mando'],
+    ['zzf-203', 'ZZF-203 Learn Mandalorian', 'ZZF-203 Mando'],
+    ['local', 'LOCAL Learn Mandalorian', 'LOCAL Mando'],
+  ])('on %s comes first in the title and in the iOS Home Screen name', (stage, title, homeScreen) => {
+    const page = transformIndexHtml(readFileSync('index.html', 'utf8'), stage);
+    expect(page).toContain(`<title>${title}</title>`);
+    expect(page).toContain(`<meta name="apple-mobile-web-app-title" content="${homeScreen}" />`);
   });
 });

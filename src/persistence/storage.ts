@@ -1,5 +1,20 @@
-export const KEY_PREFIX = 'script-ramp:v1:';
+const KEY_PREFIX = 'script-ramp:v1:';
 const PROBE_KEY = `${KEY_PREFIX}probe`;
+
+/** The key of each slice of learner state. */
+export const SLICE_KEYS = {
+  progress: `${KEY_PREFIX}progress`,
+  content: `${KEY_PREFIX}content`,
+  settings: `${KEY_PREFIX}settings`,
+} as const;
+export type SliceKey = (typeof SLICE_KEYS)[keyof typeof SLICE_KEYS];
+
+/** Where a slice's raw value is kept when it could not be read (PERS-006). */
+const backupKey = (key: SliceKey) => `${key}:unreadable` as const;
+export type SavedKey = SliceKey | ReturnType<typeof backupKey>;
+
+/** Every key the app keeps learner data under. */
+export const SAVED_KEYS: readonly SavedKey[] = Object.values(SLICE_KEYS).flatMap((key) => [key, backupKey(key)]);
 
 /** The subset of the Web Storage API persistence uses. */
 export interface KeyValueStore {
@@ -10,7 +25,7 @@ export interface KeyValueStore {
 
 /** A piece of learner state owned by one segment, stored under its own key. */
 export interface Slice<T> {
-  key: string;
+  key: SliceKey;
   initial: T;
   validate(value: unknown): value is T;
 }
@@ -39,17 +54,23 @@ export function probeStorage(store: KeyValueStore): boolean {
   }
 }
 
-// @spec PERS-005
-export function saveSlice<T>(store: KeyValueStore, slice: Slice<T>, value: T): boolean {
+/** The one place learner data is written. Returns false when the browser refuses the write. */
+// @spec PERS-008
+function write(store: KeyValueStore, key: SavedKey, raw: string): boolean {
   try {
-    store.setItem(slice.key, JSON.stringify(value));
+    store.setItem(key, raw);
     return true;
   } catch {
     return false;
   }
 }
 
-// @spec PERS-001, PERS-006
+// @spec PERS-005
+export function saveSlice<T>(store: KeyValueStore, slice: Slice<T>, value: T): boolean {
+  return write(store, slice.key, JSON.stringify(value));
+}
+
+// @spec PERS-001, PERS-006, PERS-009
 export function loadSlice<T>(store: KeyValueStore, slice: Slice<T>): Loaded<T> {
   let raw: string | null;
   try {
@@ -65,10 +86,6 @@ export function loadSlice<T>(store: KeyValueStore, slice: Slice<T>): Loaded<T> {
   } catch {
     // fall through to backup
   }
-  try {
-    store.setItem(`${slice.key}:unreadable`, raw);
-  } catch {
-    // backup is best effort
-  }
+  write(store, backupKey(slice.key), raw); // best effort: a refused backup does not stop the app
   return { value: slice.initial, unreadable: true };
 }

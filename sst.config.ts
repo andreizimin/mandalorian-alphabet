@@ -13,11 +13,12 @@ export default $config({
   async run() {
     const { cacheRules, domainFor } = await import('./deploy/hosting');
 
-    // `production` and `dev` get their own custom domains; any other stage
-    // deploys to a throwaway CloudFront URL. SST provisions the ACM
+    // `production` and `dev` get their own custom domains; any other stage, such
+    // as a ticket's (`zzf-203`), gets a CloudFront address and is removed with
+    // the ticket's branch. SST provisions the ACM
     // certificate and the Route 53 record in the existing andreizimin.com zone.
     // The stage is baked into the build, which decides the installed app's
-    // name, the DEV marker and whether search engines may index the site.
+    // names, the stage's marker and whether search engines may index the site.
     const domain = domainFor($app.stage);
     const site = new sst.aws.StaticSite('Reader', {
       build: { command: 'npm run build', output: 'dist' },

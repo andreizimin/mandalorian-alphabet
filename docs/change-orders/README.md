@@ -38,4 +38,4 @@ Every change to the app, whether feature, bug or minor fix, starts as a change o
 | [CO-018](CO-018-factory-contract.md) | Follow the software factory's contract | Minor fix | Done | ~2 | ~2 |
 | [CO-019](CO-019-one-feedback-button.md) | One Feedback button ([ZZF-79](https://linear.app/zizify-workshop/issue/ZZF-79)) | Bug | Done | ~3 −2 | ~3 −2 |
 | [CO-020](CO-020-accented-letters.md) | Accented letters become glyphs ([ZZF-101](https://linear.app/zizify-workshop/issue/ZZF-101)) | Minor fix | Done | +1 ~2 | +1 ~2 |
-| [CO-021](CO-021-contract-ticket-sites.md) | A site per ticket, and a test of saved data ([ZZF-203](https://linear.app/zizify-workshop/issue/ZZF-203)) | Minor fix | Proposed | +4 ~3 | |
+| [CO-021](CO-021-contract-ticket-sites.md) | A site per ticket, and a test of saved data ([ZZF-203](https://linear.app/zizify-workshop/issue/ZZF-203)) | Minor fix | Done | +4 ~3 | +4 ~3 |

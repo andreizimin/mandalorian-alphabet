@@ -1,21 +1,39 @@
 name: ci
 
 # Produced from the software factory's contract; change it there, not here.
-# Every push is tested; a passing branch deploys to dev and `main` deploys to production,
-# each followed by the live-site check against the deployed address.
+# Every push is tested. When it passes, `main` deploys to production, a branch named after a ticket
+# (zzf-111-...) to a stage of its own (zzf-111), and any other branch to dev. The live-site check then
+# runs against the deployed address. Deleting a ticket's branch removes its stage.
 on:
   push:
     branches: ['**']
+  delete:
 
 permissions:
   id-token: write
   contents: read
+  actions: read
+
+defaults:
+  run:
+    shell: bash
 
 jobs:
   test:
+    if: github.event_name == 'push'
     runs-on: ubuntu-latest
     timeout-minutes: 25
+    outputs:
+      stage: ${{ steps.stage.outputs.stage }}
     steps:
+      - id: stage
+        env:
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          if [ "$BRANCH" = main ]; then stage=production
+          elif [[ "$BRANCH" =~ ^([a-z]+-[0-9]+)(-|$) ]]; then stage="${BASH_REMATCH[1]}"
+          else stage=dev; fi
+          echo "stage=$stage" >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
@@ -37,40 +55,143 @@ jobs:
 
   deploy:
     needs: test
+    if: github.event_name == 'push'
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     environment:
       name: ${{ github.ref == 'refs/heads/main' && 'production' || 'dev' }}
-      url: ${{ github.ref == 'refs/heads/main' && 'https://learn-mandalorian.andreizimin.com' || 'https://learn-mandalorian-dev.andreizimin.com' }}
+      url: ${{ steps.address.outputs.url }}
     # One deploy per stage at a time; a later push waits for the earlier one.
     concurrency:
-      group: deploy-${{ github.ref == 'refs/heads/main' && 'production' || 'dev' }}
+      group: deploy-${{ needs.test.outputs.stage }}
       cancel-in-progress: false
     env:
-      STAGE: ${{ github.ref == 'refs/heads/main' && 'production' || 'dev' }}
-      LIVE_URL: ${{ github.ref == 'refs/heads/main' && 'https://learn-mandalorian.andreizimin.com' || 'https://learn-mandalorian-dev.andreizimin.com' }}
+      STAGE: ${{ needs.test.outputs.stage }}
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      # A branch can be deleted before its turn comes. Deployed after that, its site would never be removed.
+      - id: branch
+        env:
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          found=$(git ls-remote --heads origin "refs/heads/$BRANCH")
+          if [ -n "$found" ]; then there=yes; else there=no; fi
+          echo "there=$there" >> "$GITHUB_OUTPUT"
+      - if: steps.branch.outputs.there == 'yes'
+        uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
-      - run: npm ci
-      - uses: aws-actions/configure-aws-credentials@v4
+      - if: steps.branch.outputs.there == 'yes'
+        run: npm ci
+      - if: steps.branch.outputs.there == 'yes'
+        uses: aws-actions/configure-aws-credentials@v4
         with:
           role-to-assume: ${{ vars.AWS_ROLE_ARN }}
           aws-region: us-east-1
       # Builds with VITE_STAGE set to the stage (sst.config.ts) into dist/.
-      - run: npx sst deploy --stage "$STAGE"
-      - run: npx playwright install --with-deps chromium
+      - if: steps.branch.outputs.there == 'yes'
+        run: npx sst deploy --stage "$STAGE"
+      # A ticket's stage has the address AWS gave it, which sst.config.ts returns as `url`.
+      - id: address
+        if: steps.branch.outputs.there == 'yes'
+        run: |
+          case "$STAGE" in
+            production) url='https://learn-mandalorian.andreizimin.com' ;;
+            dev) url='https://learn-mandalorian-dev.andreizimin.com' ;;
+            *) url=$(node -p "JSON.parse(require('fs').readFileSync('.sst/outputs.json', 'utf8')).url") ;;
+          esac
+          if [[ "$url" != https://* ]]; then echo "The deploy gave no address: $url"; exit 1; fi
+          echo "url=${url%/}" >> "$GITHUB_OUTPUT"
+      - if: steps.branch.outputs.there == 'yes'
+        run: npx playwright install --with-deps chromium
       - name: Live-site check
+        if: steps.branch.outputs.there == 'yes'
         run: npm run test:live
         env:
+          LIVE_URL: ${{ steps.address.outputs.url }}
           LIVE_STAGE: ${{ env.STAGE }}
           LIVE_DIST: dist
+      # Several tickets and the live app can be on one phone, where only their names tell them apart.
+      - name: The stage's name in the title and the installed names
+        if: steps.branch.outputs.there == 'yes' && env.STAGE != 'production'
+        env:
+          LIVE_URL: ${{ steps.address.outputs.url }}
+        run: |
+          node --input-type=module <<'EOF'
+          const { LIVE_URL, STAGE } = process.env;
+          const get = async (url) => {
+            const answer = await fetch(url);
+            if (!answer.ok) throw new Error(`${url} answers ${answer.status}`);
+            return answer.text();
+          };
+          const page = await get(LIVE_URL);
+          const attribute = (tag, name) => new RegExp(`\\s${name}\\s*=\\s*(?:"([^"]*)"|'([^']*)'|([^\\s>]+))`, 'i').exec(tag ?? '')?.slice(1).find((v) => v !== undefined);
+          const tag = (kind, name, value) => [...page.matchAll(new RegExp(`<${kind}\\b[^>]*>`, 'gi'))].map((m) => m[0]).find((t) => attribute(t, name)?.toLowerCase() === value);
+          const names = { 'the title': /<title[^>]*>([^<]*)/i.exec(page)?.[1] ?? '' };
+          const apple = tag('meta', 'name', 'apple-mobile-web-app-title');
+          if (apple) names['apple-mobile-web-app-title'] = attribute(apple, 'content') ?? '';
+          const link = attribute(tag('link', 'rel', 'manifest'), 'href');
+          if (link) {
+            const manifest = JSON.parse(await get(new URL(link, LIVE_URL)));
+            for (const key of ['name', 'short_name']) if (key in manifest) names[`the manifest's ${key}`] = String(manifest[key]);
+          }
+          const wrong = Object.entries(names).filter(([, text]) => !text.trim().toLowerCase().startsWith(STAGE));
+          for (const [what, text] of wrong) console.error(`${what} does not start with ${STAGE}: "${text}"`);
+          process.exitCode = wrong.length > 0 ? 1 : 0;
+          EOF
       - uses: actions/upload-artifact@v4
-        if: failure()
+        if: failure() && steps.branch.outputs.there == 'yes'
         with:
           name: live-check-results
           path: test-results/
           retention-days: 7
+
+  # The name of the stage always holds a number, so it can be neither production nor dev.
+  remove:
+    if: github.event_name == 'delete' && github.event.ref_type == 'branch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    environment: dev
+    steps:
+      - id: stage
+        env:
+          BRANCH: ${{ github.event.ref }}
+        run: |
+          if [[ "$BRANCH" =~ ^([a-z]+-[0-9]+)(-|$) ]]; then echo "stage=${BASH_REMATCH[1]}" >> "$GITHUB_OUTPUT"; fi
+      - name: Wait for the ticket's running deploys
+        id: wait
+        if: steps.stage.outputs.stage
+        env:
+          GH_TOKEN: ${{ github.token }}
+          STAGE: ${{ steps.stage.outputs.stage }}
+        run: |
+          running() {
+            gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?event=push&per_page=100" --jq '.workflow_runs[] | select(.status != "completed") | .head_branch'
+          }
+          until branches=$(running) && ! grep -qE "^$STAGE(-|$)" <<< "$branches"; do sleep 20; done
+          # A ticket that was started again has another branch, whose site this is by now.
+          others=$(gh api "repos/$GITHUB_REPOSITORY/git/matching-refs/heads/$STAGE" --jq '.[].ref')
+          if grep -qE "^refs/heads/$STAGE(-|$)" <<< "$others"; then unused=no; else unused=yes; fi
+          echo "unused=$unused" >> "$GITHUB_OUTPUT"
+      - if: steps.wait.outputs.unused == 'yes'
+        uses: actions/checkout@v4
+      - if: steps.wait.outputs.unused == 'yes'
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - if: steps.wait.outputs.unused == 'yes'
+        run: npm ci
+      - if: steps.wait.outputs.unused == 'yes'
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: us-east-1
+      - name: Remove the ticket's site
+        if: steps.wait.outputs.unused == 'yes'
+        env:
+          STAGE: ${{ steps.stage.outputs.stage }}
+        run: |
+          # A ticket whose checks never passed has no site, and that is fine.
+          if ! npx sst remove --stage "$STAGE" 2>&1 | tee removed.log; then grep -qi 'stage not found' removed.log; fi

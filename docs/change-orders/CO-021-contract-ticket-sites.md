@@ -3,10 +3,10 @@
 | | |
 |---|---|
 | Type | Minor fix |
-| Status | Proposed |
+| Status | Done |
 | Requested | 2026-12-29 |
-| Approved | |
-| Completed | |
+| Approved | 2026-12-29 |
+| Completed | 2026-12-29 |
 | Ticket | ZZF-203 |
 
 ## Request
@@ -140,4 +140,40 @@ None.
 
 ## Outcome
 
-Filled in after the change is complete.
+Written before the requester's check on the ticket's site.
+
+### Predicted vs Actual
+
+| Level | Predicted | Actual | Notes |
+|---|---|---|---|
+| HLD | 1 section | 1 section | System Design: the paragraph on hosting and Change flow |
+| LLDs | 11 sections | 11 sections, and 2 places more in `analytics` | *Tests and the Tracker* and a row of its decisions also spoke of dev as the only test site |
+| Specs | +4 ~3 −0 | +4 ~3 −0 | Worded as in the table above |
+| Tests | 9 files | 9 files | Ten new or changed unit tests failed before the change. The test that reads `sst.config.ts` passed already, since only a comment changes there. The browser tests were first run after the change |
+| Code | 13 files | 13 files | As predicted |
+
+### Checks
+
+- The test of saved data fails on each of the three deliberate faults, made in copies outside the repository. With a renamed key, all four files fail, and so do the two checks of the files themselves. With Dark taken out of the list, the file saved in Dark fails. With a new appearance that no file holds, only the check of what the files hold fails, and it names the appearances.
+- With the marker put back after the title, the layout test fails at iPhone size on the first book.
+- The four files were recorded by running the builds of `f45336c` and `6a154f0` in a browser and reading in them. Two things in them did not come from those builds: the pasted texts are made up, and the unreadable data was put in by hand for `6a154f0` to back up.
+
+### Surprises
+
+- The file with unreadable data also holds letters learned, a text pasted and a size chosen after the fresh start. The app writes an entry again only when something in it changes, so without them the file would still hold the unreadable data itself under the app's own keys.
+- Opening the legend cuts the page again, so the test looks for a letter to peek at before it opens the legend.
+- Pages are cut to the screen and its fonts, so the saved position can fall near the end of a page on another machine. The test then accepts that only the first of the saved words are on it.
+- `PERS-008` is tested by searching the source for `setItem`, for direct assignments to a storage, and for other kinds of storage in the browser.
+- On a phone 375 px wide the marker ZZF-203 leaves room for the first few letters of a title.
+
+### Commits
+
+One commit on this branch after the change order's.
+
+### Measurements
+
+| | |
+|---|---|
+| Tests before → after | unit 363 → 374, browser 176 → 197, of which 24 skip themselves on a screen they are not for |
+| Lines changed | +81 −53 (code), +134 −13 (workflow), +375 −31 (tests), +86 −0 (saved data), +37 −22 (design, specs and guides, without the change orders) |
+| Deployed | the ticket's own site on push; production on merge |

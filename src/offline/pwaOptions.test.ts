@@ -56,11 +56,15 @@ describe('service worker', () => {
 });
 
 describe('manifest per stage', () => {
-  // @spec OFF-008
-  it('names the installed app "Mando Dev" on dev and keeps the production names elsewhere', () => {
-    expect(pwaOptionsFor('dev').manifest).toMatchObject({ name: 'Learn Mandalorian (Dev)', short_name: 'Mando Dev' });
-    expect(pwaOptionsFor('production').manifest).toMatchObject({ name: 'Learn Mandalorian', short_name: 'Mando' });
-    expect(pwaOptionsFor('local').manifest.short_name).toBe('Mando');
-    expect(pwaOptions.manifest.short_name).toBe('Mando');
+  // @spec OFF-002, OFF-008
+  it("puts the stage's name first in both names, and leaves the live app's alone", () => {
+    const names = (stage: string) => {
+      const { name, short_name } = pwaOptionsFor(stage).manifest;
+      return [name, short_name];
+    };
+    expect(names('production')).toEqual(['Learn Mandalorian', 'Mando']);
+    expect(names('dev')).toEqual(['DEV Learn Mandalorian', 'DEV Mando']);
+    expect(names('zzf-203')).toEqual(['ZZF-203 Learn Mandalorian', 'ZZF-203 Mando']);
+    expect(names('local')).toEqual(['LOCAL Learn Mandalorian', 'LOCAL Mando']);
   });
 });
