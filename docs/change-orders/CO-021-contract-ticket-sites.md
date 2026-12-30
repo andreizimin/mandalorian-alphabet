@@ -163,17 +163,19 @@ Written before the requester's check on the ticket's site.
 - The file with unreadable data also holds letters learned, a text pasted and a size chosen after the fresh start. The app writes an entry again only when something in it changes, so without them the file would still hold the unreadable data itself under the app's own keys.
 - Opening the legend cuts the page again, so the test looks for a letter to peek at before it opens the legend.
 - Pages are cut to the screen and its fonts, so the saved position can fall near the end of a page on another machine. The test then accepts that only the first of the saved words are on it.
+- The first build failed on GitHub in the test of saved data. It read a pasted text page by page, a hint appeared on the way and the app cut the pages again, as it should, so with the fonts there some words were read twice. The test now reads each pasted text on a screen tall enough to hold it on one page.
 - `PERS-008` is tested by searching the source for `setItem`, for direct assignments to a storage, and for other kinds of storage in the browser.
+- With all 26 letters learned and the largest text, the app takes seconds to cut a book into pages, as it did before this change. The test of saved data therefore has a longer time limit.
 - On a phone 375 px wide the marker ZZF-203 leaves room for the first few letters of a title.
 
 ### Commits
 
-One commit on this branch after the change order's.
+Two commits on this branch after the change order's: the change, and the correction of the test after its first run on GitHub.
 
 ### Measurements
 
 | | |
 |---|---|
 | Tests before → after | unit 363 → 374, browser 176 → 197, of which 24 skip themselves on a screen they are not for |
-| Lines changed | +81 −53 (code), +134 −13 (workflow), +375 −31 (tests), +86 −0 (saved data), +37 −22 (design, specs and guides, without the change orders) |
+| Lines changed | +81 −53 (code), +134 −13 (workflow), +354 −31 (tests), +86 −0 (saved data), +37 −22 (design, specs and guides, without the change orders) |
 | Deployed | the ticket's own site on push; production on merge |

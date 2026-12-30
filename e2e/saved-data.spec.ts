@@ -57,29 +57,6 @@ async function openFromLibrary(page: Page, title: string) {
   await expect(page.locator('.passage-title')).toContainText(title);
 }
 
-/** Everything the passage on screen says, from its first page to its end card. */
-async function readThrough(page: Page): Promise<string> {
-  const back = page.getByRole('button', { name: 'Previous page' });
-  while (await back.isEnabled()) await turn(page, 'Previous page');
-  const pages = [await readerText(page)];
-  const ended = page.getByRole('dialog', { name: 'End of passage' });
-  for (let i = 0; i < 30; i++) {
-    await turn(page, 'Next page');
-    if (await ended.isVisible()) return pages.join(' ');
-    pages.push(await readerText(page));
-  }
-  throw new Error('the passage did not end');
-}
-
-/** Turns one page and waits until it, or the end card, shows. */
-async function turn(page: Page, name: 'Previous page' | 'Next page') {
-  const before = await readerText(page);
-  await page.getByRole('button', { name }).click();
-  await expect
-    .poll(async () => (await readerText(page)) !== before || (await page.getByRole('dialog', { name: 'End of passage' }).isVisible()))
-    .toBe(true);
-}
-
 test.beforeEach(async ({ page }, info) => {
   test.skip(!isPhone(info), 'saving does not depend on the screen');
   // As in helpers.ts: no test reaches the real feedback form.
@@ -90,6 +67,8 @@ for (const file of files) {
   // @spec PERS-009
   test(`data saved by ${file.writtenBy} is all still there: ${file.name}`, async ({ page }) => {
     const { saved, shows } = file;
+    // Cutting a whole book into pages takes seconds once many letters are learned, and this test does it several times.
+    test.slow();
     await page.addInitScript((entries) => {
       if (sessionStorage.getItem('seeded')) return;
       sessionStorage.setItem('seeded', 'yes');
@@ -144,11 +123,11 @@ for (const file of files) {
     expect(Object.keys(after).sort()).toEqual(Object.keys(saved).sort());
     for (const key of Object.keys(saved).filter((k) => k.endsWith(':unreadable'))) expect(after[key], key).toBe(saved[key]);
 
-    // Every pasted passage, word for word.
+    // Every pasted passage, word for word, on a screen tall enough to hold each on one page.
+    await page.setViewportSize({ ...page.viewportSize()!, height: 4000 });
     for (const { title, text } of shows.pasted) {
       await openFromLibrary(page, title);
-      expect(await readThrough(page)).toBe(text);
-      await page.getByRole('dialog', { name: 'End of passage' }).getByRole('button', { name: 'Next passage' }).click();
+      await expect.poll(() => readerText(page)).toBe(text);
     }
   });
 }
