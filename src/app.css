@@ -842,10 +842,10 @@ button.primary:hover:not(:disabled) {
 }
 
 /* @spec OFF-008 */
-/* Dev builds only: a console tag after the passage title. */
-.dev-marker {
+/* Every build but the live app's: a console tag with the stage's name before the passage title. */
+.stage-marker {
   display: inline-block;
-  margin: 0 8px;
+  margin-right: 8px;
   padding: 1px 6px;
   border-radius: 2px;
   background: var(--accent);

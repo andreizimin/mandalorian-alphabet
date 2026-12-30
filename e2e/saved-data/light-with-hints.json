@@ -1,0 +1,16 @@
+{
+  "writtenBy": "6a154f0",
+  "saved": {
+    "script-ramp:v1:content": "{\"currentId\":\"war-of-the-worlds\",\"positions\":{\"call-of-the-wild\":{\"paragraph\":3,\"word\":9},\"war-of-the-worlds\":{\"paragraph\":2,\"word\":0}},\"furthest\":{\"call-of-the-wild\":{\"paragraph\":3,\"word\":9},\"war-of-the-worlds\":{\"paragraph\":2,\"word\":0}},\"pasted\":[]}",
+    "script-ramp:v1:progress": "{\"learned\":[\"e\",\"t\",\"a\",\"o\",\"i\"],\"peeksByLetter\":{\"t\":2,\"a\":1,\"i\":1},\"newestPagePeeks\":[0,0,0,0,0],\"currentPagePeeks\":1,\"quizByLetter\":{\"i\":[true,true,true,true,true],\"t\":[true,true,true,true,true],\"o\":[true,true,true,true,true],\"a\":[true,true,true,true,true],\"e\":[true,true,true,true,true]},\"hintDismissedFor\":[\"reading\",\"quiz\"],\"welcomeSeen\":true}",
+    "script-ramp:v1:settings": "{\"textSize\":16,\"appearance\":\"light\"}"
+  },
+  "shows": {
+    "letters": "ETAOI",
+    "title": "The War of the Worlds",
+    "words": "Yet so vain is man, and",
+    "pasted": [],
+    "textSize": 16,
+    "appearance": "Light"
+  }
+}

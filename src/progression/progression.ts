@@ -1,4 +1,6 @@
-export type Signal = 'reading' | 'quiz';
+/** The readiness signals a hint can name, in the order it names them. */
+export const SIGNALS = ['reading', 'quiz'] as const;
+export type Signal = (typeof SIGNALS)[number];
 
 export interface QuizAnswerRecord {
   letter: string;
@@ -145,7 +147,7 @@ export function readinessSignals(
 export function visibleHint(state: ProgressState, t: Thresholds = DEFAULT_THRESHOLDS): Signal[] {
   if (state.learned.length === 26) return [];
   const signals = readinessSignals(state, t);
-  return (['reading', 'quiz'] as const).filter((s) => signals[s] && !state.hintDismissedFor.includes(s));
+  return SIGNALS.filter((s) => signals[s] && !state.hintDismissedFor.includes(s));
 }
 
 const isLetter = (v: unknown): v is string => typeof v === 'string' && /^[a-z]$/.test(v);
@@ -169,7 +171,7 @@ export function validateProgress(value: unknown): value is ProgressState {
   const ringOk = (ring: unknown) =>
     Array.isArray(ring) && ring.length <= DEFAULT_THRESHOLDS.quizWindow && ring.every((a) => typeof a === 'boolean');
   if (!Object.entries(quizByLetter).every(([k, ring]) => isLetter(k) && ringOk(ring))) return false;
-  if (!Array.isArray(hintDismissedFor) || !hintDismissedFor.every((s) => s === 'reading' || s === 'quiz')) return false;
+  if (!Array.isArray(hintDismissedFor) || !hintDismissedFor.every((s) => SIGNALS.includes(s))) return false;
   return typeof welcomeSeen === 'boolean';
 }
 

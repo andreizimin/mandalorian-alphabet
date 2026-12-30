@@ -60,21 +60,21 @@ test('serves the service worker, manifest and index.html with no-cache', async (
 
 // @spec OFF-013, OFF-007, OFF-008
 test('carries the stage names and indexing rules', async ({ page, request }) => {
-  const dev = stage === 'dev';
   const production = stage === 'production';
+  const named = (name: string) => (production ? name : `${stage.toUpperCase()} ${name}`);
   await expect
     .poll(async () => (await request.get('/robots.txt')).text(), { timeout: SETTLE_MS, intervals: [5_000] })
     .toBe(production ? 'User-agent: *\nAllow: /\n' : 'User-agent: *\nDisallow: /\n');
   const manifest = await (await request.get('/manifest.webmanifest')).json();
-  expect(manifest).toMatchObject(
-    dev ? { name: 'Learn Mandalorian (Dev)', short_name: 'Mando Dev' } : { name: 'Learn Mandalorian', short_name: 'Mando' },
-  );
+  expect(manifest).toMatchObject({ name: named('Learn Mandalorian'), short_name: named('Mando') });
 
   await page.goto('/');
   await passIntro(page);
   await expect(page.locator('.passage-title').first()).toBeVisible();
   await expect(page.locator('meta[name="robots"]')).toHaveCount(production ? 0 : 1);
-  await expect(page.locator('.dev-marker').filter({ visible: true })).toHaveCount(dev ? 1 : 0);
+  await expect(page).toHaveTitle(named('Learn Mandalorian'));
+  await expect(page.locator('meta[name="apple-mobile-web-app-title"]')).toHaveAttribute('content', named('Mando'));
+  await expect(page.locator('.stage-marker')).toHaveText(production ? [] : [stage.toUpperCase()]);
 });
 
 // @spec OFF-013, OFF-001

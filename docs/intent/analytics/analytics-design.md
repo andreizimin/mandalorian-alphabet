@@ -20,7 +20,7 @@ The events come from the core loop, not from the chrome: finishing the intro, ad
 ```
 
 - `defer`: the tracker never delays the app's own script.
-- No `data-domains`: the shared website is split by hostname in the dashboard, and a domain list here would stop the dev copy (`learn-mandalorian-dev.andreizimin.com`) from reporting under its own name.
+- No `data-domains`: the shared website is split by hostname in the dashboard, and a domain list here would stop every other site from reporting under its own name: the dev copy (`learn-mandalorian-dev.andreizimin.com`), and a ticket's temporary site, which is counted under the hostname AWS generated for it.
 - Nothing else: no `data-auto-track` changes, no tag manager.
 
 The tracker reports a page view on load. The app has one route, so the view count is the visit count.
@@ -46,7 +46,7 @@ Data is counts only. Nothing identifies a passage (a pasted title is the learner
 
 ## Tests and the Tracker
 
-Browser tests load the real `index.html`, so every browser test, including the live-site check against the dev and production addresses, blocks `https://cloud.umami.is/**`. Otherwise every CI run would count as a visitor. The shared `test` in `e2e/test.ts` does this for every page; specs import it instead of Playwright's own. Tests that check events install a stand-in `window.umami` that records calls. Unit tests never load the tracker; they check the tag text in `index.html` and call `track` with and without a stand-in.
+Browser tests load the real `index.html`, so every browser test, including the live-site check against a deployed address, blocks `https://cloud.umami.is/**`. Otherwise every CI run would count as a visitor. The shared `test` in `e2e/test.ts` does this for every page; specs import it instead of Playwright's own. Tests that check events install a stand-in `window.umami` that records calls. Unit tests never load the tracker; they check the tag text in `index.html` and call `track` with and without a stand-in.
 
 ## Offline
 
@@ -61,7 +61,7 @@ The tracker is cross-origin and not in the service worker's precache (see `offli
 | Guard | `window.umami?.track` at the call site | A queue that replays events once the script loads | A blocked tracker should lose events, not hold them; nothing is lost that matters |
 | Event set | Four core-loop events | Every button; peeks; passage ends | Four answer "used it, how far"; peeks and ends add volume without changing that answer |
 | Data in events | Counts only | Passage id or title | A pasted title is the learner's own text; counts cannot leak anything |
-| Dev traffic | Reported under the dev hostname | Tag only in production builds | The shared setup already separates hostnames; seeing dev checks is useful, and the tag is identical on every stage |
+| Traffic off the live app | Reported under the hostname of the dev copy or the ticket's site | Tag only in production builds | The shared setup already separates hostnames; seeing dev checks is useful, and the tag is identical on every stage |
 | Tests | Block the tracker in every browser test | Let CI count as visits | A visit from CI on every push would drown real use |
 
 ## Open Questions & Future Decisions

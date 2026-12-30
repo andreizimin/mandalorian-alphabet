@@ -41,7 +41,7 @@ test('serves the manifest and icons the app links to', async ({ page, request })
   await page.goto('/');
   const href = await page.locator('link[rel="manifest"]').getAttribute('href');
   const manifest = await (await request.get(href!)).json();
-  expect(manifest).toMatchObject({ name: 'Learn Mandalorian', short_name: 'Mando', display: 'standalone' });
+  expect(manifest).toMatchObject({ name: 'LOCAL Learn Mandalorian', short_name: 'LOCAL Mando', display: 'standalone' });
   for (const icon of manifest.icons) expect((await request.get(`/${icon.src}`)).ok()).toBe(true);
   expect((await request.get('/icons/apple-touch-icon.png')).ok()).toBe(true);
 });

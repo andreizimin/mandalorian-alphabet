@@ -1,4 +1,8 @@
-import { DEV_DOMAIN, NO_CACHE, IMMUTABLE, ONE_DAY, cacheControlFor, domainFor } from './hosting';
+import { execFileSync } from 'node:child_process';
+import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
+import { DEV_DOMAIN, DOMAIN, NO_CACHE, IMMUTABLE, ONE_DAY, cacheControlFor, domainFor } from './hosting';
 
 describe('hosting', () => {
   // @spec OFF-006
@@ -32,5 +36,68 @@ describe('hosting', () => {
     expect(DEV_DOMAIN).toBe('learn-mandalorian-dev.andreizimin.com');
     expect(domainFor('dev')).toBe(DEV_DOMAIN);
     for (const stage of ['pr-12', 'andreizimin', 'staging']) expect(domainFor(stage)).toBeUndefined();
+  });
+});
+
+type Config = { app(input: { stage: string }): { removal: string }; run(): Promise<{ url: string }> };
+
+/** sst.config.ts as SST reads it, with stand-ins for the globals SST provides. */
+async function sstConfig(stage: string) {
+  const sites: { domain?: { name: string }; environment: Record<string, string> }[] = [];
+  class StaticSite {
+    url = `https://${stage}.example.net`;
+    constructor(_name: string, args: (typeof sites)[number]) {
+      sites.push(args);
+    }
+  }
+  vi.stubGlobal('$config', (c: Config) => c);
+  vi.stubGlobal('$app', { stage });
+  vi.stubGlobal('sst', { aws: { StaticSite } });
+  const path = resolve('sst.config.ts');
+  const config = ((await import(/* @vite-ignore */ path)) as { default: Config }).default;
+  return { app: config.app({ stage }), outputs: await config.run(), sites };
+}
+
+describe('the stages', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  // @spec OFF-014
+  it.each([
+    ['production', 'retain', { name: DOMAIN }],
+    ['dev', 'remove', { name: DEV_DOMAIN }],
+    ['zzf-203', 'remove', undefined],
+  ])('%s gives its address, and on removal is set to %s', async (stage, removal, domain) => {
+    const { app, outputs, sites } = await sstConfig(stage);
+    expect(app.removal).toBe(removal);
+    expect(outputs.url).toBe(`https://${stage}.example.net`);
+    expect(sites).toHaveLength(1);
+    expect(sites[0].domain).toEqual(domain);
+    expect(sites[0].environment).toEqual({ VITE_STAGE: stage });
+  });
+
+  /** Runs one of the workflow's own shell rules on a branch's name and returns the stage it writes. */
+  function stageBy(rule: RegExp, branch: string): string | undefined {
+    const script = rule.exec(readFileSync('.github/workflows/ci.yml', 'utf8'))?.[0];
+    if (!script) throw new Error(`the workflow holds no ${rule}`);
+    const output = join(mkdtempSync(join(tmpdir(), 'stage-')), 'output');
+    writeFileSync(output, '');
+    execFileSync('bash', ['-c', script], { env: { ...process.env, BRANCH: branch, GITHUB_OUTPUT: output } });
+    return /^stage=(.*)$/m.exec(readFileSync(output, 'utf8'))?.[1];
+  }
+  const deployed = (branch: string) => stageBy(/if \[ "\$BRANCH" = main \][\s\S]*?GITHUB_OUTPUT"/, branch);
+  const removed = (branch: string) => stageBy(/if \[\[ "\$BRANCH" =~ [^\n]*GITHUB_OUTPUT"; fi/, branch);
+
+  // @spec OFF-011, OFF-015
+  it('a deleted branch removes the stage it was deployed to, and never production or dev', () => {
+    for (const [branch, stage] of [['zzf-120-follow-the-contract', 'zzf-120'], ['zzf-120', 'zzf-120'], ['co-021-factory-contract', 'co-021']]) {
+      expect(deployed(branch), branch).toBe(stage);
+      expect(removed(branch), branch).toBe(stage);
+    }
+    for (const branch of ['dev', 'production', 'production-2x', 'dev-', 'tidy-up', 'zzf-', 'zzf-12a', 'feature/zzf-120-x', '120-zzf']) {
+      expect(deployed(branch), branch).toBe('dev');
+      expect(removed(branch), branch).toBeUndefined();
+    }
+    expect(deployed('main')).toBe('production');
+    expect(removed('main')).toBeUndefined();
   });
 });

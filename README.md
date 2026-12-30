@@ -36,7 +36,7 @@ npm run typecheck
 
 Browser tests need the browsers once: `npx playwright install webkit chromium`.
 
-Deploys use [SST](https://sst.dev) to AWS (`npm run deploy` for a throwaway stage, `npm run deploy:prod` for the live domain) and need AWS credentials.
+Deploys use [SST](https://sst.dev) to AWS and run on GitHub Actions: a ticket's branch goes to a temporary site of its own, which is removed with the branch, any other branch to the dev site, and `main` to the live domain. `npm run deploy:dev` and `npm run deploy:prod` do the same from a laptop and need AWS credentials.
 
 ## Stack
 

@@ -209,6 +209,37 @@ test('draws the console: monospace square keys, a framed panel, a status line, a
   expect(passageFont).not.toMatch(/mono/i);
 });
 
+// @spec OFF-008
+test("shows the stage's marker in full before every bundled passage's title", async ({ page }, info) => {
+  const titles = ['The Call of the Wild', 'Treasure Island', 'The War of the Worlds'];
+  const widths = isPhone(info) ? [page.viewportSize()!.width, 375] : [page.viewportSize()!.width];
+  for (const width of widths) {
+    await page.setViewportSize({ ...page.viewportSize()!, width });
+    for (const title of titles) {
+      await reach(page, info);
+      await page.getByRole('button', { name: 'Library' }).click();
+      await page.getByRole('button', { name: `Open ${title}` }).click();
+      const marker = page.locator('.stage-marker');
+      await expect(marker).toHaveText('LOCAL');
+      // The longest marker a ticket of this project has, in the place of this build's own.
+      await marker.evaluate((el) => (el.textContent = 'ZZF-203'));
+      const fit = await marker.evaluate((el) => {
+        const line = el.closest('.passage-title')!.getBoundingClientRect();
+        const box = el.getBoundingClientRect();
+        const text = document.createRange();
+        text.selectNodeContents(el);
+        const letters = text.getBoundingClientRect();
+        const top = document.elementFromPoint(box.right - 2, box.top + box.height / 2);
+        return { left: box.left - line.left, right: line.right - box.right, over: letters.right - box.right, inFront: top === el };
+      });
+      expect(fit.left, `${title} at ${width}`).toBeGreaterThanOrEqual(0);
+      expect(fit.right, `${title} at ${width}`).toBeGreaterThanOrEqual(0);
+      expect(fit.over, `${title} at ${width}`).toBeLessThanOrEqual(0);
+      expect(fit.inFront, `${title} at ${width}`).toBe(true);
+    }
+  }
+});
+
 // @spec LAYOUT-017, LAYOUT-005
 test('lets the learner choose Light or Dark over the system appearance, and remembers it', async ({ page }) => {
   const luminance = () =>

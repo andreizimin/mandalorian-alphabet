@@ -1,0 +1,21 @@
+{
+  "writtenBy": "f45336c",
+  "saved": {
+    "script-ramp:v1:content": "{\"currentId\":\"call-of-the-wild\",\"positions\":{\"call-of-the-wild\":{\"paragraph\":3,\"word\":25}},\"furthest\":{\"call-of-the-wild\":{\"paragraph\":3,\"word\":25}},\"pasted\":[{\"id\":\"pasted-1798604229005\",\"source\":\"pasted\",\"title\":\"A letter from the café\",\"paragraphs\":[\"A letter from the café\",\"The kettle sang at seven, and Zoë wrote: “Bring the blue map, the brass key and nothing else.”\",\"Nobody at the café asked why.\"]}]}",
+    "script-ramp:v1:progress": "{\"learned\":[\"e\",\"t\",\"a\",\"o\",\"i\",\"n\"],\"peeksByLetter\":{\"e\":2,\"t\":1,\"n\":1},\"newestPagePeeks\":[0,0,1],\"currentPagePeeks\":0,\"quizByLetter\":{\"o\":[true,true,true],\"t\":[true,true,false,true,true],\"i\":[false,true],\"n\":[false,true,true,false,true],\"a\":[true,false],\"e\":[true]},\"hintDismissedFor\":[],\"welcomeSeen\":true}",
+    "script-ramp:v1:settings": "{\"textSize\":24}"
+  },
+  "shows": {
+    "letters": "ETAOIN",
+    "title": "The Call of the Wild",
+    "words": "there were other dogs. There could",
+    "pasted": [
+      {
+        "title": "A letter from the café",
+        "text": "A letter from the café The kettle sang at seven, and Zoë wrote: “Bring the blue map, the brass key and nothing else.” Nobody at the café asked why."
+      }
+    ],
+    "textSize": 24,
+    "appearance": "Auto"
+  }
+}
