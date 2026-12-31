@@ -61,6 +61,16 @@ export function renderPassage(...) { /* ... */ }
 
 Place the annotation at the entry point of the behavior's implementation graph, not every helper.
 
+## Fast browser tests
+
+Every change waits for the browser tests on GitHub, and again when it goes live. The limit for how long they may take is `LIMIT_SECONDS` in `.github/workflows/ci.yml`; a change that goes over it is reported. These rules keep them short:
+
+1. Run at least two tests at a time on GitHub. Set `workers` in `playwright.config.ts` for this, because Playwright by itself takes only one on a small machine.
+2. Run the tests of one file side by side too (`fullyParallel`), and let no test rely on another.
+3. Draw the picture only in tests about the picture itself, and in all of those on at least one device. Turn the drawing off in every other test.
+4. Ask for reduced motion in tests that look only at where something ends up, and do not wait for the movement.
+5. Drop no check, and raise no time limit, to be faster.
+
 ## LID Tooling
 
 - **Coherence check**: `scripts/check-specs.mjs` (`npm run check:specs`) — every `@spec` annotation cites an existing spec ID, and every spec marked `[x]` is cited by at least one test. Runs in CI.

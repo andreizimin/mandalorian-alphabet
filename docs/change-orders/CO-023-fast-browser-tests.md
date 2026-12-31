@@ -3,10 +3,10 @@
 | | |
 |---|---|
 | Type | Minor fix |
-| Status | Proposed |
+| Status | Done |
 | Requested | 2026-12-30 |
-| Approved | |
-| Completed | |
+| Approved | 2026-12-30 |
+| Completed | 2026-12-30 |
 | Ticket | ZZF-215 |
 
 ## Request
@@ -86,4 +86,39 @@ None.
 
 ## Outcome
 
-Filled in after the change is complete.
+Written before the requester's check on the ticket's site.
+
+### Predicted vs Actual
+
+| Level | Predicted | Actual | Notes |
+|---|---|---|---|
+| HLD | none | none | |
+| LLDs | 1 section | 1 section | |
+| Specs | +0 ~0 −0 | +0 ~0 −0 | |
+| Tests | 1 file | 1 file | |
+| Code | 1 file | 1 file | |
+
+### Checks
+
+- The unit test of the site's name failed with the old workflow after it was changed, and passes with the new one.
+- Three deliberate faults, not committed, each make it fail: the pattern without its ending, a different pattern in the removal, and the same pattern written out in the removal again.
+- The new step that reports the time was run on this Mac on the report of a real browser test of this app, once within a limit and once over it.
+- The factory's conformance check, run on this branch's files, finds nothing.
+
+### Surprises
+
+- An identical pattern written out in the removal again would have passed a test that only compares results. The test therefore also asks that both rules use the shared pattern.
+- The workflow warns as well when the tests were cut off, left no report or did not run. The sentence in the design says so.
+- A device that has opened the ticket's site keeps its own copy, so whether the site is gone is looked at in a browser that never opened it.
+
+### Commits
+
+One commit on this branch after the change order's.
+
+### Measurements
+
+| | |
+|---|---|
+| Tests before → after | unit 378 → 378, browser unchanged |
+| Lines changed | +59 −3 (workflow), +7 −2 (tests), +12 −0 (design and instructions) |
+| Deployed | the ticket's own site on push; production on merge |
