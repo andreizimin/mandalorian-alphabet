@@ -40,3 +40,4 @@ Every change to the app, whether feature, bug or minor fix, starts as a change o
 | [CO-020](CO-020-accented-letters.md) | Accented letters become glyphs ([ZZF-101](https://linear.app/zizify-workshop/issue/ZZF-101)) | Minor fix | Done | +1 ~2 | +1 ~2 |
 | [CO-021](CO-021-contract-ticket-sites.md) | A site per ticket, and a test of saved data ([ZZF-203](https://linear.app/zizify-workshop/issue/ZZF-203)) | Minor fix | Done | +4 ~3 | +4 ~3 |
 | [CO-022](CO-022-intro-flicker.md) | The intro terminal flickers as it powers up ([ZZF-102](https://linear.app/zizify-workshop/issue/ZZF-102)) | Minor fix | Done | +4 ~3 | +4 ~3 |
+| [CO-023](CO-023-fast-browser-tests.md) | The time of the browser tests, and the rules that keep them fast ([ZZF-215](https://linear.app/zizify-workshop/issue/ZZF-215)) | Minor fix | Proposed | none | |
