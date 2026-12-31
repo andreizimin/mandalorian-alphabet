@@ -1,6 +1,8 @@
 import { expect, test, type Page } from './test';
 import { firstWord, isPhone, passIntro, reach } from './helpers';
 
+test.use({ contextOptions: { reducedMotion: 'no-preference' } });
+
 const terminal = (page: Page) => page.locator('.terminal');
 const letsGo = (page: Page) => page.getByRole('button', { name: "Let's go" });
 
@@ -84,6 +86,8 @@ test("draws Mando'a and Mandalorian in glyphs inside the English lines, each par
 // @spec INTRO-003, INTRO-004, INTRO-005
 test("taps bring the paragraphs; Let's go opens the first passage, and a reload opens the reader", async ({ page }) => {
   await openFresh(page);
+  await expect(terminal(page)).toBeVisible();
+  await expect(letsGo(page)).toHaveCount(0);
   for (let i = 0; i < 20 && !(await letsGo(page).isVisible()); i++) {
     await terminal(page).click({ position: { x: 12, y: 12 } });
   }

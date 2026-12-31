@@ -3,10 +3,10 @@
 | | |
 |---|---|
 | Type | Minor fix |
-| Status | Proposed |
+| Status | Done |
 | Requested | 2026-12-31 |
-| Approved | |
-| Completed | |
+| Approved | 2026-12-31 |
+| Completed | 2026-12-31 |
 | Ticket | ZZF-219 |
 
 ## Request
@@ -85,4 +85,36 @@ None.
 
 ## Outcome
 
-Filled in after the change is complete.
+Written before the requester's check on the ticket's site.
+
+### Predicted vs Actual
+
+| Level | Predicted | Actual | Notes |
+|---|---|---|---|
+| HLD | none | none | |
+| LLDs | 2 sections | 2 sections | |
+| Specs | none | none | |
+| Tests | 3 files | 3 files | |
+| Code | none | none | |
+
+### Checks
+
+- With the intro tests' request for motion taken out (not committed), 6 of the file's 7 tests that run on the iPad fail: those of the typing, the taps and the flicker. The seventh is the test of reduced motion itself.
+- With the font held back for 2.5 seconds, the way through the intro reaches the reader only once the font is there. Without the new wait it gets there before the font.
+- The full run on a Mac with GitHub's three tests at a time passes: 182 passed and 30 skipped of 212, as before.
+- The times of the three runs on GitHub cannot stand here, since writing them down would make another commit. They are in the logs of this commit's run and go to the requester with the change.
+
+### Surprises
+
+- One test of the intro's taps passed without a single tap once the text was there from the start. It now checks that Let's go is not there yet.
+
+### Commits
+
+One commit on this branch after the change order's.
+
+### Measurements
+
+| | |
+|---|---|
+| Tests before → after | unit unchanged, browser 212 → 212 |
+| Deployed | the ticket's own site on push; production on merge |

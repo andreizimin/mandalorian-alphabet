@@ -27,6 +27,8 @@ export async function passIntro(page: Page) {
   for (let i = 0; i < 20 && !(await letsGo.isVisible()); i++) {
     await page.locator('.terminal').click({ position: { x: 12, y: 12 } });
   }
+  // With reduced motion Let's go is there at once, maybe before the glyphs' font; what a test measures needs the font.
+  await expect.poll(() => page.evaluate(() => [...document.fonts].some((f) => /Mando/.test(f.family) && f.status === 'loaded'))).toBe(true);
   await letsGo.click();
 }
 
