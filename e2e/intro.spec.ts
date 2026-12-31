@@ -1,5 +1,5 @@
 import { expect, test, type Page } from './test';
-import { firstWord, isPhone, passIntro, reach } from './helpers';
+import { firstWord, glyphFontLoaded, isPhone, passIntro, reach } from './helpers';
 
 test.use({ contextOptions: { reducedMotion: 'no-preference' } });
 
@@ -186,7 +186,7 @@ for (const [name, size] of [['its own size', null], ['a small phone', SMALL_PHON
     test.skip(size !== null && !isPhone(info), 'phone sizes');
     if (size) await page.setViewportSize(size);
     await openFresh(page);
-    await expect(page.locator('.font-status')).toHaveCount(0);
+    await glyphFontLoaded(page); // the room the text needs is settled only with its font
     const atStart = await box(page);
     expect(atStart.height).toBeGreaterThan(150);
 

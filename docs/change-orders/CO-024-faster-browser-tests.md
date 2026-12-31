@@ -102,15 +102,20 @@ Written before the requester's check on the ticket's site.
 - With the intro tests' request for motion taken out (not committed), 6 of the file's 7 tests that run on the iPad fail: those of the typing, the taps and the flicker. The seventh is the test of reduced motion itself.
 - With the font held back for 2.5 seconds, the way through the intro reaches the reader only once the font is there. Without the new wait it gets there before the font.
 - The full run on a Mac with GitHub's three tests at a time passes: 182 passed and 30 skipped of 212, as before.
+- The first build did not pass on GitHub: of its two runs one took 6:17 and the other, of 4:45, failed on the test of the terminal's height. In a Linux container with four processors and the font held back, that test failed the same way, and with its new wait for the font it passed 9 times out of 9.
+- In the same container, the tests of the first build passed twice in 4.2 and 4.3 minutes, three at a time: roughly 750 seconds of work. Without the glow the 182 tests add up to about 416 seconds and pass, 30 skipped, run in two halves.
 - The times of the three runs on GitHub cannot stand here, since writing them down would make another commit. They are in the logs of this commit's run and go to the requester with the change.
 
 ### Surprises
 
 - One test of the intro's taps passed without a single tap once the text was there from the start. It now checks that Let's go is not there yet.
+- **Rule 3 does apply, unlike Risks and Edge Cases says.** The app has no picture, but painting the soft glow of its panels and keys took some 40% of a test's time on a machine without a graphics card. The shared start helper now leaves the glow out. No test looked at it. The intro's own tests, the test of saved data and the live-site check still draw it.
+- The test of the terminal's height measured it without waiting for the glyphs' font. Where the substitute font's lines have another height, as on GitHub's machine, the still empty terminal changes by half a pixel to a few pixels when the font arrives. INTRO-012 lets the height follow what the text needs, so the app stays as it is.
+- Four tests at a time were tried in the container and failed in both runs, once on tests that ran out of time. Three it stays.
 
 ### Commits
 
-One commit on this branch after the change order's.
+Two commits on this branch after the change order's: the first build, and the wait for the font with the glow left out.
 
 ### Measurements
 
