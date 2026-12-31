@@ -477,23 +477,83 @@ button.primary:hover:not(:disabled) {
   font: 16px/1.5 var(--mono);
 }
 
-.terminal {
-  box-sizing: border-box;
+/* @spec INTRO-012 */
+/* As tall as the unseen whole text in it, or as the room there is; the terminal fills it. */
+.terminal-place {
+  position: relative;
+  display: flex;
+  flex: 0 1 auto;
+  flex-direction: column;
   width: 100%;
   max-width: 34rem;
-  max-height: 100%;
-  overflow-y: auto;
+  min-height: 0;
+}
+
+.terminal,
+.terminal-size {
+  box-sizing: border-box;
   padding: 20px 22px 12px;
   border: 1px solid var(--night-amber);
+  font: 17px/1.55 var(--mono);
+}
+
+.terminal-size {
+  min-height: 0;
+  overflow: hidden;
+  visibility: hidden;
+}
+
+.terminal {
+  position: absolute;
+  inset: 0;
+  overflow-y: auto;
   border-radius: 2px;
   background: var(--night-panel);
   color: var(--night-amber);
   box-shadow: inset 0 0 48px rgba(217, 160, 102, 0.08);
-  font: 17px/1.55 var(--mono);
   cursor: pointer;
 }
 
-.terminal p {
+/* @spec INTRO-010 */
+/*
+ * The empty screen's light catching as the terminal powers up. The length comes from POWER_UP_MS.
+ * For people with photosensitive epilepsy: at most three rises, none above a third.
+ */
+.powering-up::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at center, var(--night-amber) 20%, transparent 120%);
+  opacity: 0;
+  animation: power-up var(--power-up) linear;
+}
+
+@keyframes power-up {
+  0% {
+    opacity: 0;
+  }
+  10% {
+    opacity: 0.16;
+  }
+  20% {
+    opacity: 0.02;
+  }
+  34% {
+    opacity: 0.24;
+  }
+  48% {
+    opacity: 0.04;
+  }
+  64% {
+    opacity: 0.32;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+.terminal p,
+.terminal-size p {
   margin: 0 0 0.9em;
 }
 
@@ -543,6 +603,12 @@ button.primary:hover:not(:disabled) {
   .cursor {
     animation: none;
   }
+}
+
+/* Kept free until the button comes, so that it moves nothing. */
+.intro-go-place {
+  flex: none;
+  min-height: 44px;
 }
 
 .intro-go {

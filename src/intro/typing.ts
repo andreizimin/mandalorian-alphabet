@@ -3,7 +3,7 @@
  * so the text and the order of events can be checked without timers.
  */
 
-/** Typed first, every letter drawn as a glyph; it stays on screen while the rest is typed. */
+/** Typed first, every letter drawn as a glyph; it stays at the top while the rest is typed beneath it. */
 export const GREETING = 'Hello, adventurer!';
 
 /** Words in the English lines that are drawn in glyphs: a taste of the script inside the message. */
@@ -23,6 +23,9 @@ export const LINES: readonly string[] = [
 ];
 
 export const CHAR_MS = 28;
+
+/** How long the terminal's empty screen flickers before the typing; the stylesheet's animation takes its length from here. */
+export const POWER_UP_MS = 700;
 
 export interface Frame {
   /** How many characters of the glyph greeting are shown. */
