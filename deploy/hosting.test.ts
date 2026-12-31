@@ -77,11 +77,16 @@ describe('the stages', () => {
 
   /** Runs one of the workflow's own shell rules on a branch's name and returns the stage it writes. */
   function stageBy(rule: RegExp, branch: string): string | undefined {
-    const script = rule.exec(readFileSync('.github/workflows/ci.yml', 'utf8'))?.[0];
+    const workflow = readFileSync('.github/workflows/ci.yml', 'utf8');
+    const script = rule.exec(workflow)?.[0];
     if (!script) throw new Error(`the workflow holds no ${rule}`);
+    // The pattern stands once, at the top of the workflow, and GitHub hands it to both rules.
+    const ticketBranch = /^  TICKET_BRANCH: '([^']+)'$/m.exec(workflow)?.[1];
+    if (!ticketBranch) throw new Error('the workflow does not say which branches belong to a ticket');
+    if (!script.includes('"$BRANCH" =~ $TICKET_BRANCH ]]')) throw new Error(`${rule} does not use the shared pattern`);
     const output = join(mkdtempSync(join(tmpdir(), 'stage-')), 'output');
     writeFileSync(output, '');
-    execFileSync('bash', ['-c', script], { env: { ...process.env, BRANCH: branch, GITHUB_OUTPUT: output } });
+    execFileSync('bash', ['-c', script], { env: { ...process.env, BRANCH: branch, TICKET_BRANCH: ticketBranch, GITHUB_OUTPUT: output } });
     return /^stage=(.*)$/m.exec(readFileSync(output, 'utf8'))?.[1];
   }
   const deployed = (branch: string) => stageBy(/if \[ "\$BRANCH" = main \][\s\S]*?GITHUB_OUTPUT"/, branch);

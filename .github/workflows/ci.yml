@@ -18,6 +18,11 @@ defaults:
   run:
     shell: bash
 
+# A branch named after a ticket, and in the first brackets the name of its stage. The deploy and the
+# removal both read it here, so that a site is removed under the name it was deployed under.
+env:
+  TICKET_BRANCH: '^([a-z]+-[0-9]+)(-|$)'
+
 jobs:
   test:
     if: github.event_name == 'push'
@@ -31,7 +36,7 @@ jobs:
           BRANCH: ${{ github.ref_name }}
         run: |
           if [ "$BRANCH" = main ]; then stage=production
-          elif [[ "$BRANCH" =~ ^([a-z]+-[0-9]+)(-|$) ]]; then stage="${BASH_REMATCH[1]}"
+          elif [[ "$BRANCH" =~ $TICKET_BRANCH ]]; then stage="${BASH_REMATCH[1]}"
           else stage=dev; fi
           echo "stage=$stage" >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@v4
@@ -45,7 +50,58 @@ jobs:
       - run: npm run check:specs
       - run: npm run build
       - run: npx playwright install --with-deps webkit chromium
-      - run: npm run test:e2e
+      - id: e2e
+        run: npm run test:e2e -- --reporter=list,json
+        env:
+          PLAYWRIGHT_JSON_OUTPUT_NAME: ${{ runner.temp }}/browser-tests.json
+      # Tests that GitHub ends can leave a report that looks normal, so their outcome is asked of GitHub.
+      # The factory reads the line that begins with factory-browser-tests.
+      - name: The time of the browser tests
+        if: always() && contains(fromJSON('["success", "failure", "cancelled"]'), steps.e2e.outcome)
+        continue-on-error: true
+        env:
+          LIMIT_SECONDS: 420
+          REPORT: ${{ runner.temp }}/browser-tests.json
+          OUTCOME: ${{ steps.e2e.outcome }}
+        run: |
+          node --input-type=module <<'EOF'
+          import { readFileSync } from 'node:fs';
+          const { REPORT, OUTCOME } = process.env;
+          const limitSeconds = Number(process.env.LIMIT_SECONDS);
+          const up = (ms) => Math.ceil(ms / 1000);
+          const clock = (seconds) => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
+          const minutes = (seconds) => (seconds % 60 === 0 ? `${seconds / 60}` : clock(seconds));
+          const all = (suite, path) => [
+            ...(suite.specs ?? []).flatMap((s) => s.tests.map((t) => ({
+              test: [...path, s.title].filter(Boolean).join(' › ').replace(/\s+/g, ' '), device: t.projectName,
+              ms: t.results.reduce((sum, r) => sum + r.duration, 0), ran: t.results.some((r) => r.status !== 'skipped'),
+            }))),
+            ...(suite.suites ?? []).flatMap((s) => all(s, [...path, s.title])),
+          ];
+          const read = () => {
+            if (OUTCOME === 'cancelled') return { result: 'ended by GitHub' };
+            try {
+              const report = JSON.parse(readFileSync(REPORT, 'utf8'));
+              const seconds = up(report.stats.duration);
+              if (!Number.isFinite(seconds)) throw new Error('no duration');
+              const ran = all(report, []).filter((t) => t.ran).sort((a, b) => b.ms - a.ms);
+              if (ran.length === 0) return { result: 'no test ran' };
+              return { result: 'measured', tests: ran.length, seconds, limitSeconds, slowest: ran.slice(0, 5).map(({ test, device, ms }) => ({ test, device, seconds: up(ms) })) };
+            } catch {
+              return { result: 'no report' };
+            }
+          };
+          const time = read();
+          console.log(`factory-browser-tests ${JSON.stringify(time)}`);
+          const why = {
+            'ended by GitHub': 'GitHub ended the browser tests before they were through.',
+            'no report': 'Playwright left no report of the browser tests that can be read.',
+            'no test ran': 'No browser test ran.',
+          }[time.result] ?? (time.seconds > limitSeconds
+            ? [`${time.tests} browser ${time.tests === 1 ? 'test' : 'tests'} took ${minutes(time.seconds)} minutes, longer than the limit of ${minutes(limitSeconds)} minutes. The slowest:`, ...time.slowest.map((t) => `- ${t.test}${t.device ? ` on ${t.device}` : ''}, ${clock(t.seconds)}`)].join('\n')
+            : '');
+          if (why) console.log(`::warning title=Browser tests::${why.replaceAll('%', '%25').replaceAll('\n', '%0A')}`);
+          EOF
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
@@ -158,7 +214,7 @@ jobs:
         env:
           BRANCH: ${{ github.event.ref }}
         run: |
-          if [[ "$BRANCH" =~ ^([a-z]+-[0-9]+)(-|$) ]]; then echo "stage=${BASH_REMATCH[1]}" >> "$GITHUB_OUTPUT"; fi
+          if [[ "$BRANCH" =~ $TICKET_BRANCH ]]; then echo "stage=${BASH_REMATCH[1]}" >> "$GITHUB_OUTPUT"; fi
       - name: Wait for the ticket's running deploys
         id: wait
         if: steps.stage.outputs.stage
