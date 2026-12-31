@@ -185,6 +185,28 @@ describe('IntroTerminal', () => {
     expect(greeting().textContent).toBe('');
   });
 
+  // @spec INTRO-013
+  it('leaves a learner who has scrolled up alone, even before the browser has reported the scroll', async () => {
+    render(<IntroTerminal fontState="loaded" onDone={() => {}} />);
+    powerUp();
+    // jsdom lays nothing out: a terminal 100 px high whose text is 300 px, scrolling like a browser's.
+    let top = 0;
+    Object.defineProperties(terminal(), {
+      clientHeight: { value: 100 },
+      scrollHeight: { value: 300 },
+      scrollTop: { get: () => top, set: (value: number) => (top = Math.min(value, 200)) },
+    });
+    advance(CHAR_MS * 2);
+    expect(top).toBe(200);
+
+    top = 50; // scrolled up, and a character comes before the scroll event does
+    advance(CHAR_MS * 3);
+    expect(top).toBe(50);
+
+    await user.click(terminal());
+    expect(top).toBe(200);
+  });
+
   // @spec INTRO-007
   it('shows the whole text at once when the browser asks for reduced motion', () => {
     mockReducedMotion(true);

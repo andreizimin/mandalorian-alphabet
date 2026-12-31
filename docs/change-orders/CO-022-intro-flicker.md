@@ -118,7 +118,7 @@ Written before the requester's check on the ticket's site.
 | HLD | None | None | |
 | LLDs | 9 sections | 9 sections | 7 in `intro`, 2 in `layout` |
 | Specs | +4 ~3 −0 | +4 ~3 −0 | Worded as in the table above |
-| Tests | 2 files | 2 files | Three new and two changed unit tests, and twelve runs of the browser tests, failed before the change |
+| Tests | 2 files | 2 files | Four new and two changed unit tests, and twelve runs of the browser tests, failed before the change |
 | Code | 3 files | 3 files | The cursor is left out during the flicker rather than hidden by the stylesheet |
 
 ### Checks
@@ -131,16 +131,17 @@ Written before the requester's check on the ticket's site.
 - The design had ruled out flicker for the whole console. The review of the first draft found it, and the exception is written down in `layout`.
 - The whole text does not fit on any phone, and before this change the last "tap to continue" was already cut off or out of sight there. That is why the terminal follows its newest line.
 - Two things the specs leave open are settled in the design. A learner who scrolls back to the end is followed again without a tap. One who has scrolled up stays there when the device is turned.
+- The first build failed on GitHub, whose slower machine showed a real flaw: a character typed right after the learner scrolled up pulled them back down, because the browser reports a scroll a little later than it happens. The terminal now looks at its own position before it scrolls, and a unit test holds that. In a browser made to report scrolls late, the first build pulled the learner down in 3 of 16 tries, the corrected one in none.
 - The flicker's length is one constant. The component hands it to the stylesheet.
 
 ### Commits
 
-One commit on this branch after the change order's.
+Two commits on this branch after the change order's: the change, and the correction after its first run on GitHub.
 
 ### Measurements
 
 | | |
 |---|---|
-| Tests before → after | unit 374 → 377, browser 197 → 212, of which 30 skip themselves on a screen they are not for |
-| Lines changed | +204 −43 (code), +190 −17 (tests), +28 −13 (design, specs and guides, without the change orders) |
+| Tests before → after | unit 374 → 378, browser 197 → 212, of which 30 skip themselves on a screen they are not for |
+| Lines changed | +219 −43 (code), +212 −17 (tests), +28 −13 (design, specs and guides, without the change orders) |
 | Deployed | the ticket's own site on push; production on merge |

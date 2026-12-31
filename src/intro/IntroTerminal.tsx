@@ -86,6 +86,7 @@ function TerminalText({ frame, fontState }: { frame: Frame; fontState: FontState
 
 /** How far from its end the text may stand and still count as standing there, in pixels. */
 const AT_END = 4;
+const fromEnd = (el: HTMLElement) => el.scrollHeight - el.clientHeight - el.scrollTop;
 
 /**
  * Keeps the end of a scrolling element's text in view as the text grows or the
@@ -94,15 +95,27 @@ const AT_END = 4;
 // @spec INTRO-013
 function useFollowEnd(ref: RefObject<HTMLElement | null>, active: boolean, grown: unknown): { follow: () => void; onScroll: () => void } {
   const following = useRef(active);
-  // The size the element had when it was last looked at: a scroll that comes with a new size is not the reader's.
-  const seen = useRef('');
-  const size = (el: HTMLElement) => `${el.clientWidth}x${el.clientHeight}`;
+  // The size and position the element had when it was last looked at.
+  const seen = useRef({ size: '', top: 0 });
+  /**
+   * Growing text never makes the position smaller, and shrinking text leaves it
+   * at the end, so a smaller position short of the end, in an element of the
+   * same size, is the reader's doing. It is looked for before every move, since
+   * the browser reports a scroll later than it happens.
+   */
+  const look = useCallback((el: HTMLElement) => {
+    const size = `${el.clientWidth}x${el.clientHeight}`;
+    if (size === seen.current.size && el.scrollTop < seen.current.top && fromEnd(el) > AT_END) following.current = false;
+    seen.current = { size, top: el.scrollTop };
+  }, []);
   const toEnd = useCallback(() => {
     const el = ref.current;
     if (!el) return;
-    seen.current = size(el);
-    if (following.current && el.scrollHeight - el.clientHeight - el.scrollTop > AT_END) el.scrollTop = el.scrollHeight;
-  }, [ref]);
+    look(el);
+    if (!following.current || fromEnd(el) <= AT_END) return;
+    el.scrollTop = el.scrollHeight;
+    seen.current.top = el.scrollTop;
+  }, [ref, look]);
 
   useLayoutEffect(toEnd, [toEnd, grown]);
   useEffect(() => {
@@ -114,13 +127,15 @@ function useFollowEnd(ref: RefObject<HTMLElement | null>, active: boolean, grown
 
   return {
     follow: () => {
+      if (ref.current) look(ref.current);
       following.current = true;
       toEnd();
     },
     onScroll: () => {
       const el = ref.current;
-      if (!el || size(el) !== seen.current) return;
-      following.current = el.scrollHeight - el.clientHeight - el.scrollTop <= AT_END;
+      if (!el) return;
+      look(el);
+      if (fromEnd(el) <= AT_END) following.current = true;
     },
   };
 }
