@@ -1,5 +1,7 @@
 import { expect, test, type Page } from './test';
-import { firstWord, isPhone, passIntro, reach } from './helpers';
+import { firstWord, glyphFontLoaded, isPhone, passIntro, reach } from './helpers';
+
+test.use({ contextOptions: { reducedMotion: 'no-preference' } });
 
 const terminal = (page: Page) => page.locator('.terminal');
 const letsGo = (page: Page) => page.getByRole('button', { name: "Let's go" });
@@ -84,6 +86,8 @@ test("draws Mando'a and Mandalorian in glyphs inside the English lines, each par
 // @spec INTRO-003, INTRO-004, INTRO-005
 test("taps bring the paragraphs; Let's go opens the first passage, and a reload opens the reader", async ({ page }) => {
   await openFresh(page);
+  await expect(terminal(page)).toBeVisible();
+  await expect(letsGo(page)).toHaveCount(0);
   for (let i = 0; i < 20 && !(await letsGo(page).isVisible()); i++) {
     await terminal(page).click({ position: { x: 12, y: 12 } });
   }
@@ -182,7 +186,7 @@ for (const [name, size] of [['its own size', null], ['a small phone', SMALL_PHON
     test.skip(size !== null && !isPhone(info), 'phone sizes');
     if (size) await page.setViewportSize(size);
     await openFresh(page);
-    await expect(page.locator('.font-status')).toHaveCount(0);
+    await glyphFontLoaded(page); // the room the text needs is settled only with its font
     const atStart = await box(page);
     expect(atStart.height).toBeGreaterThan(150);
 

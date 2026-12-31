@@ -58,7 +58,7 @@ Deploys run on GitHub Actions (`.github/workflows/ci.yml`), not from a laptop. T
 | any other branch except `main` | the same tests | deploy to `dev`, check the live dev site |
 | `main` (a merged pull request) | the same tests | deploy to `production`, check the live production site |
 
-The tests' job also writes down how long the browser tests took, and warns on the page of its GitHub run when that is over the limit set in the workflow or could not be measured. This never stops a deploy.
+The tests' job also writes down how long the browser tests took, and warns on the page of its GitHub run when that is over the limit set in the workflow or could not be measured. This never stops a deploy. The job runs three browser tests at a time, one fewer than GitHub's machine for a public repository has processors.
 
 A branch is a ticket's when its name begins with lowercase letters, a hyphen and a number, alone or followed by a hyphen. All branches of one ticket share its stage. The site's address reaches the workflow as the `url` that `sst.config.ts` returns. A branch deleted before its turn to deploy is not deployed. When a ticket's branch is deleted, the workflow waits until no push of that ticket is still being tested or deployed and removes the stage, unless another branch of the ticket exists by then. Because the name always holds a number, neither `production` nor `dev` can be removed this way. GitHub runs this from the workflow on `main`, so a `main` without the removal leaves a ticket's site up until `npx sst remove --stage <ticket>` is run by hand.
 

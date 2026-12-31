@@ -10,8 +10,11 @@ const port = Number(process.env.E2E_PORT ?? 4173);
 export default defineConfig({
   testDir: 'e2e',
   fullyParallel: true,
+  // GitHub's machine for this public repository has four processors; one stays free for the server.
+  workers: process.env.CI ? 3 : undefined,
   reporter: 'list',
-  use: { baseURL: `http://localhost:${port}` },
+  // Tests look at where things end up; those of the intro's typing and flicker ask for motion themselves.
+  use: { baseURL: `http://localhost:${port}`, contextOptions: { reducedMotion: 'reduce' } },
   webServer: liveUrl
     ? undefined
     : {
@@ -21,7 +24,7 @@ export default defineConfig({
         timeout: 120_000,
       },
   projects: liveUrl
-    ? [{ name: 'live', use: { ...devices['Desktop Chrome'], baseURL: liveUrl }, testMatch: /live\.spec/, timeout: 300_000 }]
+    ? [{ name: 'live', use: { ...devices['Desktop Chrome'], baseURL: liveUrl, contextOptions: { reducedMotion: 'no-preference' } }, testMatch: /live\.spec/, timeout: 300_000 }]
     : [
         { name: 'iphone', use: { ...devices['iPhone 13'] }, testIgnore: /offline|live\.spec/ },
         { name: 'ipad', use: { ...devices['iPad (gen 7)'] }, testIgnore: /offline|live\.spec/ },

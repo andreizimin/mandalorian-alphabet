@@ -7,7 +7,7 @@ export const isPhone = (info: TestInfo) => info.project.name === 'iphone';
  * Opens the app fresh and goes through the intro terminal. The real feedback
  * domain is never reached, so no test can file a real ticket: by default it is
  * blocked, and `feedbackWidget` serves a stand-in script in place of widget.js.
- * `url` opens another address than the test server's root.
+ * `url` opens another address than the test server's root. The glow is left out.
  */
 export async function start(page: Page, { feedbackWidget, url = '/' }: { feedbackWidget?: string; url?: string } = {}) {
   await page.route('https://feedback.andreizimin.com/**', (route) =>
@@ -15,9 +15,27 @@ export async function start(page: Page, { feedbackWidget, url = '/' }: { feedbac
       ? route.fulfill({ contentType: 'text/javascript', body: feedbackWidget })
       : route.abort(),
   );
+  await leaveOutGlow(page);
   await page.goto(url);
   await passIntro(page);
   await expect(page.locator('.page-area p').first()).toBeVisible();
+}
+
+/**
+ * Leaves out the soft glow of panels and keys, on every page opened from here on. It takes up no room and no test
+ * looks at it, but GitHub's machine, which has no graphics card, spends much of a test's time painting it.
+ */
+async function leaveOutGlow(page: Page) {
+  await page.addInitScript(() => {
+    const sheet = new CSSStyleSheet();
+    sheet.replaceSync('*, *::before, *::after { box-shadow: none !important; }');
+    document.adoptedStyleSheets = [sheet];
+  });
+}
+
+/** Waits until the glyphs' font is there. Until then the text stands in another font, whose lines can have another height. */
+export async function glyphFontLoaded(page: Page) {
+  await page.waitForFunction(() => [...document.fonts].some((f) => /Mando/.test(f.family) && f.status === 'loaded'));
 }
 
 /** Taps through the intro terminal's paragraphs (INTRO-005, INTRO-009) and taps Let's go (INTRO-004). */
@@ -27,6 +45,8 @@ export async function passIntro(page: Page) {
   for (let i = 0; i < 20 && !(await letsGo.isVisible()); i++) {
     await page.locator('.terminal').click({ position: { x: 12, y: 12 } });
   }
+  // With reduced motion Let's go is there at once, maybe before the glyphs' font; what a test measures needs the font.
+  await glyphFontLoaded(page);
   await letsGo.click();
 }
 
