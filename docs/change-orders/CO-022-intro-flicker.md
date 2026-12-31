@@ -3,10 +3,10 @@
 | | |
 |---|---|
 | Type | Minor fix |
-| Status | Proposed |
+| Status | Done |
 | Requested | 2026-12-30 |
-| Approved | |
-| Completed | |
+| Approved | 2026-12-30 |
+| Completed | 2026-12-30 |
 | Ticket | ZZF-102 |
 
 ## Request
@@ -109,4 +109,38 @@ None
 
 ## Outcome
 
-Filled in after the change is complete.
+Written before the requester's check on the ticket's site.
+
+### Predicted vs Actual
+
+| Level | Predicted | Actual | Notes |
+|---|---|---|---|
+| HLD | None | None | |
+| LLDs | 9 sections | 9 sections | 7 in `intro`, 2 in `layout` |
+| Specs | +4 ~3 −0 | +4 ~3 −0 | Worded as in the table above |
+| Tests | 2 files | 2 files | Three new and two changed unit tests, and twelve runs of the browser tests, failed before the change |
+| Code | 3 files | 3 files | The cursor is left out during the flicker rather than hidden by the stylesheet |
+
+### Checks
+
+- Six deliberate faults, made in copies outside the repository, each fail a test: a light half as strong as the text, no place kept for the button, a terminal sized by the text typed so far, no scrolling to the newest line, scrolling that pulls a rereading learner back down, and a tap that ends the flicker and finishes the greeting as well.
+- The flicker was looked at in still pictures at its dark, second and strongest moments, on a phone and a laptop. How it feels in motion is for the requester.
+
+### Surprises
+
+- The design had ruled out flicker for the whole console. The review of the first draft found it, and the exception is written down in `layout`.
+- The whole text does not fit on any phone, and before this change the last "tap to continue" was already cut off or out of sight there. That is why the terminal follows its newest line.
+- Two things the specs leave open are settled in the design. A learner who scrolls back to the end is followed again without a tap. One who has scrolled up stays there when the device is turned.
+- The flicker's length is one constant. The component hands it to the stylesheet.
+
+### Commits
+
+One commit on this branch after the change order's.
+
+### Measurements
+
+| | |
+|---|---|
+| Tests before → after | unit 374 → 377, browser 197 → 212, of which 30 skip themselves on a screen they are not for |
+| Lines changed | +204 −43 (code), +190 −17 (tests), +28 −13 (design, specs and guides, without the change orders) |
+| Deployed | the ticket's own site on push; production on merge |

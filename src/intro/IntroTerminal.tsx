@@ -1,4 +1,13 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type ReactNode,
+  type RefObject,
+} from 'react';
 import type { FontState } from '../alphabet/alphabet';
 import { Substituted } from '../reader/Substituted';
 import {
@@ -6,6 +15,7 @@ import {
   GLYPH_WORDS,
   GREETING,
   LINES,
+  POWER_UP_MS,
   START,
   currentLine,
   delayAfter,
@@ -42,12 +52,86 @@ function Sprinkled({ text, glyphs }: { text: string; glyphs: boolean }): ReactNo
   );
 }
 
+/** The terminal's text as far as it has been typed, with the cursor at the typing position. */
+function TerminalText({ frame, fontState }: { frame: Frame; fontState: FontState }) {
+  const ready = fontState !== 'loading';
+  const glyphs = fontState === 'loaded';
+  const line = currentLine(frame);
+  // The cursor stays on the glyph greeting until its English starts, then follows the line being typed.
+  const cursorOnGreeting = !ready || frame.greeting < GREETING.length || (line === 0 && frame.lines[0] === 0);
+
+  return (
+    <>
+      <p className="intro-greeting">
+        <Substituted text={GREETING.slice(0, frame.greeting)} letters={glyphs ? EVERY_LETTER : NO_LETTERS} />
+        {cursorOnGreeting && <Cursor />}
+      </p>
+      {LINES.map((text, i) =>
+        frame.lines[i] > 0 ? (
+          <p key={i} className={i === 0 ? 'intro-greeting-english' : 'intro-line'}>
+            {i === 0 ? text.slice(0, frame.lines[i]) : <Sprinkled text={text.slice(0, frame.lines[i])} glyphs={glyphs} />}
+            {i === line && <Cursor />}
+          </p>
+        ) : null,
+      )}
+      {isFinished(frame) && (
+        <p>
+          <Cursor />
+        </p>
+      )}
+      {isWaiting(frame) && ready && <p className="intro-continue">tap to continue</p>}
+    </>
+  );
+}
+
+/** How far from its end the text may stand and still count as standing there, in pixels. */
+const AT_END = 4;
+
 /**
- * The first-launch terminal: types the greeting in glyphs, then one paragraph
- * per tap (its English, then the message), then offers Let's go. A tap while a
- * paragraph is typing finishes it.
+ * Keeps the end of a scrolling element's text in view as the text grows or the
+ * element changes size, until the reader scrolls up; `follow` takes it up again.
  */
-// @spec INTRO-001, INTRO-002, INTRO-003, INTRO-004, INTRO-005, INTRO-006, INTRO-007, INTRO-009
+// @spec INTRO-013
+function useFollowEnd(ref: RefObject<HTMLElement | null>, active: boolean, grown: unknown): { follow: () => void; onScroll: () => void } {
+  const following = useRef(active);
+  // The size the element had when it was last looked at: a scroll that comes with a new size is not the reader's.
+  const seen = useRef('');
+  const size = (el: HTMLElement) => `${el.clientWidth}x${el.clientHeight}`;
+  const toEnd = useCallback(() => {
+    const el = ref.current;
+    if (!el) return;
+    seen.current = size(el);
+    if (following.current && el.scrollHeight - el.clientHeight - el.scrollTop > AT_END) el.scrollTop = el.scrollHeight;
+  }, [ref]);
+
+  useLayoutEffect(toEnd, [toEnd, grown]);
+  useEffect(() => {
+    if (!ref.current || typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(toEnd);
+    observer.observe(ref.current);
+    return () => observer.disconnect();
+  }, [ref, toEnd]);
+
+  return {
+    follow: () => {
+      following.current = true;
+      toEnd();
+    },
+    onScroll: () => {
+      const el = ref.current;
+      if (!el || size(el) !== seen.current) return;
+      following.current = el.scrollHeight - el.clientHeight - el.scrollTop <= AT_END;
+    },
+  };
+}
+
+/**
+ * The first-launch terminal: its empty screen flickers as it powers up, then it
+ * types the greeting in glyphs, then one paragraph per tap (its English, then
+ * the message), then offers Let's go. A tap while a paragraph is typing
+ * finishes it; a tap during the flicker only ends the flicker.
+ */
+// @spec INTRO-001, INTRO-002, INTRO-003, INTRO-004, INTRO-005, INTRO-006, INTRO-007, INTRO-009, INTRO-010, INTRO-011, INTRO-012
 export function IntroTerminal({
   fontState,
   onDone,
@@ -63,52 +147,60 @@ export function IntroTerminal({
   useEffect(() => {
     if (focusOnStart) terminalRef.current?.focus();
   }, [focusOnStart]);
-  const [frame, setFrame] = useState<Frame>(() => (prefersReducedMotion() ? FINISHED : START));
+  const [animated] = useState(() => !prefersReducedMotion());
+  const [poweringUp, setPoweringUp] = useState(animated);
+  const [frame, setFrame] = useState<Frame>(animated ? START : FINISHED);
   const finished = isFinished(frame);
-  const waiting = isWaiting(frame);
   // The greeting must not flash in a fallback font: typing waits until the font has loaded or failed.
   const ready = fontState !== 'loading';
+  // Text that is there from the start is read from its beginning; typed text is followed.
+  const { follow, onScroll } = useFollowEnd(terminalRef, animated, frame);
+
+  useEffect(() => {
+    if (!poweringUp) return;
+    const timer = setTimeout(() => setPoweringUp(false), POWER_UP_MS);
+    return () => clearTimeout(timer);
+  }, [poweringUp]);
 
   useEffect(() => {
     const delay = delayAfter(frame);
-    if (!ready || delay === null) return;
+    if (poweringUp || !ready || delay === null) return;
     const timer = setTimeout(() => setFrame(step), delay);
     return () => clearTimeout(timer);
-  }, [ready, frame]);
+  }, [poweringUp, ready, frame]);
 
-  const glyphs = fontState === 'loaded';
-  const typingGreeting = frame.greeting < GREETING.length;
-  const line = currentLine(frame);
-  // The cursor stays on the glyph greeting until its English starts, then follows the line being typed.
-  const cursorOnGreeting = !ready || typingGreeting || (line === 0 && frame.lines[0] === 0);
+  const onTap = () => {
+    if (poweringUp) return setPoweringUp(false);
+    if (finished) return;
+    follow();
+    setFrame(tap);
+  };
 
   return (
     <section className="intro" aria-label="Intro">
-      <div ref={terminalRef} className="terminal" tabIndex={focusOnStart ? -1 : undefined} onClick={() => setFrame(tap)}>
-        <p className="intro-greeting">
-          <Substituted text={GREETING.slice(0, frame.greeting)} letters={glyphs ? EVERY_LETTER : NO_LETTERS} />
-          {cursorOnGreeting && <Cursor />}
-        </p>
-        {LINES.map((text, i) =>
-          frame.lines[i] > 0 ? (
-            <p key={i} className={i === 0 ? 'intro-greeting-english' : 'intro-line'}>
-              {i === 0 ? text.slice(0, frame.lines[i]) : <Sprinkled text={text.slice(0, frame.lines[i])} glyphs={glyphs} />}
-              {i === line && <Cursor />}
-            </p>
-          ) : null,
-        )}
-        {finished && (
-          <p>
-            <Cursor />
-          </p>
-        )}
-        {waiting && ready && <p className="intro-continue">tap to continue</p>}
+      <div className="terminal-place">
+        <div
+          ref={terminalRef}
+          className={poweringUp ? 'terminal powering-up' : 'terminal'}
+          style={{ '--power-up': `${POWER_UP_MS}ms` } as CSSProperties}
+          tabIndex={focusOnStart ? -1 : undefined}
+          onClick={onTap}
+          onScroll={onScroll}
+        >
+          {!poweringUp && <TerminalText frame={frame} fontState={fontState} />}
+        </div>
+        {/* The whole text, never seen: it gives the terminal the height it will need. */}
+        <div className="terminal-size" aria-hidden="true">
+          <TerminalText frame={FINISHED} fontState={fontState === 'failed' ? 'failed' : 'loaded'} />
+        </div>
       </div>
-      {finished && (
-        <button type="button" className="primary intro-go" onClick={onDone}>
-          Let's go
-        </button>
-      )}
+      <div className="intro-go-place">
+        {finished && (
+          <button type="button" className="primary intro-go" onClick={onDone}>
+            Let's go
+          </button>
+        )}
+      </div>
     </section>
   );
 }
